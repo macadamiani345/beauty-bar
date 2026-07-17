@@ -1,0 +1,63 @@
+name: Bug report
+description: Reportar un problema o comportamiento inesperado
+title: "fix: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Descripción
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción
+      description: Qué está pasando.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Pasos para reproducir
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Comportamiento esperado
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado
+      description: Qué debería pasar en cambio.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        ## Entorno (Optional)
+  - type: input
+    id: environment
+    attributes:
+      label: Entorno
+      placeholder: "Chrome 126 / macOS, rama feature/checkout"
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        ## Capturas (Optional)
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Capturas o logs
+    validations:
+      required: false
