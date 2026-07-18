@@ -1,0 +1,17 @@
+
+{
+    "recommendations": [
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "prisma.prisma",
+        "editorconfig.editorconfig",
+        "ms-azuretools.vscode-docker",
+        "usernamehw.errorlens",
+        "eamodio.gitlens",
+        "christian-kohler.path-intellisense",
+        "mikestead.dotenv",
+        "redhat.vscode-yaml",
+        "vitest.explorer",
+        "ms-playwright.playwright"
+    ]
+}

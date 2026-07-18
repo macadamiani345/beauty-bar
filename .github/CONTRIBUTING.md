@@ -1,6 +1,6 @@
 # Guía de contribución
 
-Este es un proyecto individual, pero sigue el mismo flujo que se usaría en un equipo
+Este es un proyecto individual, pero sigue el mismo flujo que se usaría en un equipo.
 
 ## Ramas
 

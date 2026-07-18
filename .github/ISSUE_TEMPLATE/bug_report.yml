@@ -2,7 +2,7 @@ name: Bug report
 description: Reportar un problema o comportamiento inesperado
 title: "fix: "
 labels:
-  - bug
+  - Bug
 body:
   - type: markdown
     attributes:
@@ -43,7 +43,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        ## Entorno (Optional)
+        ## Entorno (Opcional)
   - type: input
     id: environment
     attributes:
@@ -54,7 +54,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        ## Capturas (Optional)
+        ## Capturas (Opcional)
   - type: textarea
     id: screenshots
     attributes:

@@ -21,8 +21,9 @@
 ---
 
 ## 🧪 Cómo se probó
-- [ ] **Pruebas Unitarias:** (Ej: Jest, Mocha, etc.)
-- [ ] **Pruebas de Integración:** (Ej: Endpoints de API validados)
+- [ ] **Pruebas Unitarias:** (Ej: Vitest, Jest)
+- [ ] **Pruebas de Integración:** (Ej: Supertest, endpoints de API validados)
+- [ ] **Pruebas E2E:** (Ej: Playwright)
 - [ ] **Prueba Manual:** (Pasos seguidos para verificar en el navegador/entorno)
 
 **Evidencia (Capturas de pantalla/Videos/Logs):**
