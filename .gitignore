@@ -8,6 +8,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Environment variables
+backend/.env
+
 # Editor
 .vscode/*
 !.vscode/extensions.json
