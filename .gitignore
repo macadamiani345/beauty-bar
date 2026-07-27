@@ -8,6 +8,10 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+backend/node_modules
+backend/dist
+backend/package-lock.json
+
 # Environment variables
 backend/.env
 
