@@ -1,0 +1,215 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { Prisma } from '../../generated/prisma/client';
+import { OrderStatus } from '../../generated/prisma/enums';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { OrdersService } from './orders.service';
+
+const RUBOR = 'b0000000-0000-4000-8000-000000000002';
+const BASE = 'a0000000-0000-4000-8000-000000000001';
+const USER_ID = '8b2f6a3e-1c4d-4e5f-9a7b-0c1d2e3f4a5b';
+
+const dbProducts = [
+  { id: RUBOR, name: 'Rubor líquido', price: new Prisma.Decimal('19.99') },
+  { id: BASE, name: 'Base mate', price: new Prisma.Decimal('0.10') },
+];
+
+function createTxMock() {
+  return {
+    product: { findMany: jest.fn(), updateMany: jest.fn() },
+    order: { create: jest.fn() },
+  };
+}
+
+const buyer = {
+  buyerName: 'Ana García',
+  buyerEmail: 'ana@example.com',
+};
+
+describe('OrdersService.create', () => {
+  let service: OrdersService;
+  let tx: ReturnType<typeof createTxMock>;
+
+  beforeEach(async () => {
+    tx = createTxMock();
+    tx.product.findMany.mockResolvedValue(dbProducts);
+    tx.product.updateMany.mockResolvedValue({ count: 1 });
+    tx.order.create.mockImplementation(
+      ({ data }: { data: Prisma.OrderUncheckedCreateInput }) => ({
+        id: 'orden-1',
+        status: OrderStatus.PENDING,
+        total: data.total,
+        buyerName: data.buyerName,
+        buyerEmail: data.buyerEmail,
+        buyerPhone: data.buyerPhone,
+        createdAt: new Date('2026-08-10T12:00:00Z'),
+        items: [],
+      }),
+    );
+    const prisma = {
+      $transaction: jest.fn((fn: (client: typeof tx) => unknown) => fn(tx)),
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+    }).compile();
+    service = moduleRef.get(OrdersService);
+  });
+
+  const dto = (overrides: Partial<CreateOrderDto> = {}): CreateOrderDto => ({
+    items: [
+      { productId: RUBOR, quantity: 3 },
+      { productId: BASE, quantity: 3 },
+    ],
+    ...buyer,
+    ...overrides,
+  });
+
+  const createdData = () =>
+    (
+      tx.order.create.mock.calls[0] as [
+        {
+          data: {
+            userId: string | null;
+            total: Prisma.Decimal;
+            buyerPhone: string | null;
+            items: {
+              create: {
+                productId: string;
+                quantity: number;
+                unitPrice: Prisma.Decimal;
+              }[];
+            };
+          };
+        },
+      ]
+    )[0].data;
+
+  it('calcula el total con los precios de la base, sin errores de redondeo', async () => {
+    const result = await service.create(dto());
+
+    // 19.99 × 3 + 0.10 × 3 = 60.27 (con number daría 60.269999999999996)
+    expect(createdData().total.toString()).toBe('60.27');
+    expect(result.total).toBe(60.27);
+  });
+
+  it('congela en cada ítem el precio actual del producto', async () => {
+    await service.create(dto());
+
+    expect(
+      createdData().items.create.map((item) => ({
+        ...item,
+        unitPrice: item.unitPrice.toString(),
+      })),
+    ).toEqual([
+      { productId: RUBOR, quantity: 3, unitPrice: '19.99' },
+      { productId: BASE, quantity: 3, unitPrice: '0.1' },
+    ]);
+  });
+
+  it('busca solo productos activos', async () => {
+    await service.create(dto());
+
+    expect(tx.product.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: { in: [RUBOR, BASE] }, isActive: true },
+      }),
+    );
+  });
+
+  it('descuenta el stock con un update condicional, en orden de id', async () => {
+    await service.create(dto());
+
+    expect(tx.product.updateMany.mock.calls).toEqual([
+      [
+        {
+          where: { id: BASE, isActive: true, stock: { gte: 3 } },
+          data: { stock: { decrement: 3 } },
+        },
+      ],
+      [
+        {
+          where: { id: RUBOR, isActive: true, stock: { gte: 3 } },
+          data: { stock: { decrement: 3 } },
+        },
+      ],
+    ]);
+  });
+
+  it('asocia la orden al usuario si hay sesión', async () => {
+    await service.create(dto(), USER_ID);
+
+    expect(createdData().userId).toBe(USER_ID);
+  });
+
+  it('crea la orden como invitado si no hay sesión', async () => {
+    await service.create(dto());
+
+    expect(createdData().userId).toBeNull();
+    expect(createdData().buyerPhone).toBeNull();
+  });
+
+  it('responde 400 si algún producto no existe o está inactivo, sin tocar el stock', async () => {
+    tx.product.findMany.mockResolvedValue([dbProducts[0]]);
+
+    await expect(service.create(dto())).rejects.toThrow(
+      new BadRequestException(
+        `Estos productos no existen o no están disponibles: ${BASE}`,
+      ),
+    );
+    expect(tx.product.updateMany).not.toHaveBeenCalled();
+    expect(tx.order.create).not.toHaveBeenCalled();
+  });
+
+  it('responde 409 nombrando todos los productos sin stock, sin crear la orden', async () => {
+    tx.product.updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(service.create(dto())).rejects.toThrow(
+      new ConflictException(
+        'No hay stock suficiente de: Base mate, Rubor líquido',
+      ),
+    );
+    expect(tx.order.create).not.toHaveBeenCalled();
+  });
+
+  it('convierte los importes de la respuesta a number', async () => {
+    tx.order.create.mockResolvedValue({
+      id: 'orden-1',
+      status: OrderStatus.PENDING,
+      total: new Prisma.Decimal('73001.30'),
+      buyerName: buyer.buyerName,
+      buyerEmail: buyer.buyerEmail,
+      buyerPhone: null,
+      createdAt: new Date('2026-08-10T12:00:00Z'),
+      items: [
+        {
+          quantity: 2,
+          unitPrice: new Prisma.Decimal('36500.50'),
+          product: {
+            id: RUBOR,
+            name: 'Rubor líquido',
+            slug: 'rubor',
+            imageUrl: null,
+          },
+        },
+      ],
+    });
+
+    const result = await service.create(dto());
+
+    expect(result.items).toEqual([
+      {
+        product: {
+          id: RUBOR,
+          name: 'Rubor líquido',
+          slug: 'rubor',
+          imageUrl: null,
+        },
+        quantity: 2,
+        unitPrice: 36500.5,
+        subtotal: 73001,
+      },
+    ]);
+  });
+});
