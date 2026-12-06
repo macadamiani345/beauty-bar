@@ -76,13 +76,14 @@ describe('validateEnv', () => {
       expect(env.FRONTEND_URL).toBe('http://localhost:5173');
     });
 
-    it.each(['MP_ACCESS_TOKEN', 'API_PUBLIC_URL'])(
+    it.each(['MP_ACCESS_TOKEN', 'MP_WEBHOOK_SECRET', 'API_PUBLIC_URL'])(
       'en producción exige %s',
       (name) => {
         const production = {
           ...validEnv,
           NODE_ENV: 'production',
           MP_ACCESS_TOKEN: 'APP_USR-token',
+          MP_WEBHOOK_SECRET: 'secreto',
           API_PUBLIC_URL: 'https://api.example.com',
         };
 

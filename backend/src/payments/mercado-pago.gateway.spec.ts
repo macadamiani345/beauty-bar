@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Preference } from 'mercadopago';
+import { Payment, Preference } from 'mercadopago';
 import type { Env } from '../config/env.validation';
 import {
   buildPreferenceRequest,
@@ -11,6 +11,7 @@ import { CheckoutRequest, PaymentGatewayError } from './payment-gateway';
 jest.mock('mercadopago', () => ({
   MercadoPagoConfig: jest.fn(),
   Preference: jest.fn().mockImplementation(() => ({ create: jest.fn() })),
+  Payment: jest.fn().mockImplementation(() => ({ get: jest.fn() })),
 }));
 
 const request: CheckoutRequest = {
@@ -101,6 +102,9 @@ describe('MercadoPagoGateway', () => {
       }
     ).create;
 
+  const paymentGet = () =>
+    (jest.mocked(Payment).mock.results.at(-1)!.value as { get: jest.Mock }).get;
+
   beforeEach(() => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation();
   });
@@ -153,5 +157,49 @@ describe('MercadoPagoGateway', () => {
     await expect(gateway.createCheckout(request)).rejects.toThrow(
       PaymentGatewayError,
     );
+  });
+
+  describe('getPayment', () => {
+    it('traduce el pago de Mercado Pago, con la orden desde external_reference', async () => {
+      const gateway = buildGateway({ MP_ACCESS_TOKEN: 'TEST-token' });
+      paymentGet().mockResolvedValue({
+        id: 123456789,
+        status: 'approved',
+        status_detail: 'accredited',
+        external_reference: 'orden-1',
+        transaction_amount: 94301,
+        currency_id: 'ARS',
+      });
+
+      await expect(gateway.getPayment('123456789')).resolves.toEqual({
+        id: '123456789',
+        status: 'approved',
+        statusDetail: 'accredited',
+        orderId: 'orden-1',
+        amount: 94301,
+        currency: 'ARS',
+      });
+      expect(paymentGet()).toHaveBeenCalledWith({ id: '123456789' });
+    });
+
+    it('sin MP_ACCESS_TOKEN falla con un error claro', async () => {
+      await expect(buildGateway({}).getPayment('1')).rejects.toThrow(
+        PaymentGatewayError,
+      );
+    });
+
+    it('convierte un error de Mercado Pago o un pago incompleto en PaymentGatewayError', async () => {
+      const gateway = buildGateway({ MP_ACCESS_TOKEN: 'TEST-token' });
+
+      paymentGet().mockRejectedValue({ status: 404 });
+      await expect(gateway.getPayment('1')).rejects.toThrow(
+        new PaymentGatewayError('No se pudo consultar el pago'),
+      );
+
+      paymentGet().mockResolvedValue({ id: 1 });
+      await expect(gateway.getPayment('1')).rejects.toThrow(
+        PaymentGatewayError,
+      );
+    });
   });
 });

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { MercadoPagoConfig, Preference } from 'mercadopago';
+import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
 import type { PreferenceRequest } from 'mercadopago/dist/clients/preference/commonTypes';
 import type { Env } from '../config/env.validation';
 import {
@@ -8,6 +8,7 @@ import {
   CheckoutSession,
   PaymentGateway,
   PaymentGatewayError,
+  PaymentInfo,
 } from './payment-gateway';
 
 /** Ruta del webhook (la crea PaymentsController en la parte siguiente). */
@@ -60,16 +61,17 @@ export function buildPreferenceRequest(
 export class MercadoPagoGateway extends PaymentGateway {
   private readonly logger = new Logger(MercadoPagoGateway.name);
   private readonly preferences: Preference | null;
+  private readonly payments: Payment | null;
   private readonly urls: PreferenceUrls;
 
   constructor(config: ConfigService<Env, true>) {
     super();
     const accessToken = config.get('MP_ACCESS_TOKEN', { infer: true });
-    this.preferences = accessToken
-      ? new Preference(
-          new MercadoPagoConfig({ accessToken, options: { timeout: 10_000 } }),
-        )
+    const client = accessToken
+      ? new MercadoPagoConfig({ accessToken, options: { timeout: 10_000 } })
       : null;
+    this.preferences = client && new Preference(client);
+    this.payments = client && new Payment(client);
     this.urls = {
       frontendUrl: config.get('FRONTEND_URL', { infer: true }),
       apiPublicUrl: config.get('API_PUBLIC_URL', { infer: true }),
@@ -104,5 +106,42 @@ export class MercadoPagoGateway extends PaymentGateway {
       );
     }
     return { preferenceId: response.id, checkoutUrl: response.init_point };
+  }
+
+  async getPayment(paymentId: string): Promise<PaymentInfo> {
+    if (!this.payments) {
+      throw new PaymentGatewayError(
+        'Mercado Pago no está configurado (falta MP_ACCESS_TOKEN)',
+      );
+    }
+
+    let payment: Awaited<ReturnType<Payment['get']>>;
+    try {
+      payment = await this.payments.get({ id: paymentId });
+    } catch (error) {
+      this.logger.error(
+        `No se pudo consultar el pago ${paymentId} en Mercado Pago`,
+        error instanceof Error ? error.stack : JSON.stringify(error),
+      );
+      throw new PaymentGatewayError('No se pudo consultar el pago');
+    }
+
+    if (
+      payment.id === undefined ||
+      !payment.status ||
+      payment.transaction_amount === undefined
+    ) {
+      throw new PaymentGatewayError(
+        `Mercado Pago devolvió el pago ${paymentId} incompleto`,
+      );
+    }
+    return {
+      id: String(payment.id),
+      status: payment.status,
+      statusDetail: payment.status_detail ?? null,
+      orderId: payment.external_reference || null,
+      amount: payment.transaction_amount,
+      currency: payment.currency_id ?? '',
+    };
   }
 }

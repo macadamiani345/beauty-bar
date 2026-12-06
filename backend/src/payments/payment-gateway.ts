@@ -21,7 +21,19 @@ export type CheckoutSession = {
   checkoutUrl: string;
 };
 
-/** La pasarela no está configurada o no pudo crear el pago. */
+/** Un pago tal como lo informa la pasarela (la fuente de verdad, no la notificación). */
+export type PaymentInfo = {
+  id: string;
+  /** approved, rejected, pending, in_process, cancelled, refunded, charged_back… */
+  status: string;
+  statusDetail: string | null;
+  /** Id de la orden (external_reference de la preferencia). */
+  orderId: string | null;
+  amount: number;
+  currency: string;
+};
+
+/** La pasarela no está configurada o no pudo completar la operación. */
 export class PaymentGatewayError extends Error {
   constructor(message: string) {
     super(message);
@@ -36,4 +48,7 @@ export class PaymentGatewayError extends Error {
  */
 export abstract class PaymentGateway {
   abstract createCheckout(request: CheckoutRequest): Promise<CheckoutSession>;
+
+  /** Consulta un pago por su id. */
+  abstract getPayment(paymentId: string): Promise<PaymentInfo>;
 }

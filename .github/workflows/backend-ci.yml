@@ -79,6 +79,7 @@ jobs:
       PORT: 3001
       JWT_ACCESS_SECRET: jwt_access_secret_descartable_solo_para_ci_0123
       JWT_REFRESH_SECRET: jwt_refresh_secret_descartable_solo_para_ci_0123
+      MP_WEBHOOK_SECRET: mp_webhook_secret_descartable_solo_para_ci
 
     steps:
       - name: Checkout

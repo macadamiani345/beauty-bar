@@ -1,9 +1,13 @@
 import { Module } from '@nestjs/common';
-import { MercadoPagoGateway } from './mercado-pago.gateway';
-import { PaymentGateway } from './payment-gateway';
+import { OrdersModule } from '../orders/orders.module';
+import { PaymentGatewayModule } from './payment-gateway.module';
+import { PaymentsWebhookController } from './payments-webhook.controller';
+import { PaymentsWebhookService } from './payments-webhook.service';
 
+/** Webhook de Mercado Pago. */
 @Module({
-  providers: [{ provide: PaymentGateway, useClass: MercadoPagoGateway }],
-  exports: [PaymentGateway],
+  imports: [OrdersModule, PaymentGatewayModule],
+  controllers: [PaymentsWebhookController],
+  providers: [PaymentsWebhookService],
 })
 export class PaymentsModule {}

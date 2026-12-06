@@ -38,6 +38,8 @@ const envSchema = z
     JWT_REFRESH_EXPIRES_IN: duration('JWT_REFRESH_EXPIRES_IN', '7d'),
     /** Access Token de Mercado Pago (el de prueba en desarrollo). Obligatorio en producción. */
     MP_ACCESS_TOKEN: z.string().min(1).optional(),
+    /** Clave secreta de los webhooks de Mercado Pago, para validar la firma. Obligatoria en producción. */
+    MP_WEBHOOK_SECRET: z.string().min(1).optional(),
     /** Adonde vuelve el comprador después de pagar. */
     FRONTEND_URL: z.string().url().default('http://localhost:5173'),
     /**
@@ -62,6 +64,10 @@ const envSchema = z
   .refine((env) => env.NODE_ENV !== 'production' || env.MP_ACCESS_TOKEN, {
     message: 'MP_ACCESS_TOKEN es obligatoria en producción',
     path: ['MP_ACCESS_TOKEN'],
+  })
+  .refine((env) => env.NODE_ENV !== 'production' || env.MP_WEBHOOK_SECRET, {
+    message: 'MP_WEBHOOK_SECRET es obligatoria en producción',
+    path: ['MP_WEBHOOK_SECRET'],
   })
   .refine((env) => env.NODE_ENV !== 'production' || env.API_PUBLIC_URL, {
     message: 'API_PUBLIC_URL es obligatoria en producción',

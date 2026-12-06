@@ -5,6 +5,9 @@ import { OrderStatus } from '../../generated/prisma/enums';
  *   PENDING → PAID → SHIPPED → DELIVERED
  *   PENDING → CANCELLED (devuelve el stock)
  * DELIVERED y CANCELLED son finales.
+ *
+ * Única excepción, fuera de este mapa: si una orden vencida (CANCELLED) se paga
+ * igual y todavía hay stock, OrderPaymentsService la reactiva a PAID.
  */
 export const ORDER_STATUS_TRANSITIONS: Readonly<
   Record<OrderStatus, readonly OrderStatus[]>
