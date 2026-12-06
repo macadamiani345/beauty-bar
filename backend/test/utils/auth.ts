@@ -31,13 +31,17 @@ export async function createUser(
   });
 }
 
-/** Crea un usuario con el rol indicado y devuelve su access token, obtenido con el login real. */
+/**
+ * Crea un usuario con el rol indicado y devuelve su access token, obtenido con el login real.
+ * Pasar un email para tener más de un usuario del mismo rol en un test.
+ */
 export async function loginAs(
   app: INestApplication<App>,
   prisma: PrismaClient,
   role: Role,
+  email?: string,
 ): Promise<string> {
-  const user = await createUser(prisma, { role });
+  const user = await createUser(prisma, { role, email });
   const res = await request(app.getHttpServer())
     .post('/auth/login')
     .send({ email: user.email, password: TEST_PASSWORD })

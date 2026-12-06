@@ -1,35 +1,9 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import {
-  IsInt,
-  IsOptional,
-  IsString,
-  Matches,
-  Max,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 import { Trim } from '../../common/decorators/trim.decorator';
 import { SLUG_PATTERN } from '../../common/utils/slugify';
 
-export class FindProductsQueryDto {
-  /** Número de página, empieza en 1. */
-  @ApiPropertyOptional()
-  @IsOptional()
-  @Type(() => Number)
-  @Min(1)
-  @IsInt()
-  page: number = 1;
-
-  /** Productos por página (máximo 50). */
-  @ApiPropertyOptional()
-  @IsOptional()
-  @Type(() => Number)
-  @Min(1)
-  @Max(50)
-  @IsInt()
-  limit: number = 12;
-
+export class FindProductsQueryDto extends PaginationQueryDto {
   /**
    * Slug de la categoría.
    * @example "rubores"
