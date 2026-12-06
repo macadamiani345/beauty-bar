@@ -17,17 +17,17 @@ export class FindProductsQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
   @Min(1)
+  @IsInt()
   page: number = 1;
 
   /** Productos por página (máximo 50). */
   @ApiPropertyOptional()
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
   @Min(1)
   @Max(50)
+  @IsInt()
   limit: number = 12;
 
   /**

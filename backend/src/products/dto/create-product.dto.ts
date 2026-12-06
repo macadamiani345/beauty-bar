@@ -56,9 +56,9 @@ export class CreateProductDto {
    * Precio en pesos, con hasta 2 decimales.
    * @example 36500
    */
-  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   @Max(99_999_999.99)
+  @IsNumber({ maxDecimalPlaces: 2 })
   price: number;
 
   /**
@@ -66,8 +66,8 @@ export class CreateProductDto {
    * @example 15
    */
   @IsOptional()
-  @IsInt()
   @Min(0)
+  @IsInt()
   stock?: number;
 
   /** @example "https://example.com/rubor-liquido-rosa.jpg" */

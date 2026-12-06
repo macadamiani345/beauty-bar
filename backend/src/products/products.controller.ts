@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOperation,
@@ -58,6 +59,7 @@ export class ProductsController {
   @ApiBadRequestResponse({
     description: 'Datos inválidos o categorías inexistentes',
   })
+  @ApiConflictResponse({ description: 'Ya existe un producto con ese slug' })
   create(@Body() dto: CreateProductDto): Promise<ProductResponseDto> {
     return this.productsService.create(dto);
   }
@@ -72,6 +74,7 @@ export class ProductsController {
     description: 'Datos inválidos o categorías inexistentes',
   })
   @ApiNotFoundResponse({ description: 'El producto no existe' })
+  @ApiConflictResponse({ description: 'Ya existe un producto con ese slug' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateProductDto,

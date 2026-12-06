@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOperation,
@@ -43,6 +44,9 @@ export class CategoriesController {
   @Post()
   @ApiOperation({ summary: 'Crear una categoría' })
   @ApiBadRequestResponse({ description: 'Datos inválidos' })
+  @ApiConflictResponse({
+    description: 'Ya existe una categoría con ese nombre o slug',
+  })
   create(@Body() dto: CreateCategoryDto): Promise<CategoryResponseDto> {
     return this.categoriesService.create(dto);
   }
@@ -51,6 +55,9 @@ export class CategoriesController {
   @ApiOperation({ summary: 'Actualizar una categoría' })
   @ApiBadRequestResponse({ description: 'Datos inválidos' })
   @ApiNotFoundResponse({ description: 'La categoría no existe' })
+  @ApiConflictResponse({
+    description: 'Ya existe una categoría con ese nombre o slug',
+  })
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateCategoryDto,
