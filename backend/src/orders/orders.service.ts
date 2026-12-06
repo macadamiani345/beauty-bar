@@ -9,6 +9,7 @@ import { OrderStatus } from '../../generated/prisma/enums';
 import { PaginationQueryDto } from '../common/dto/pagination.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { FindAdminOrdersQueryDto } from './dto/find-admin-orders-query.dto';
 import { previousStatuses } from './order-status';
 import {
   EXPIRATION_BATCH_SIZE,
@@ -34,6 +35,15 @@ const orderSelect = {
     },
     orderBy: { product: { name: 'asc' } },
   },
+} satisfies Prisma.OrderSelect;
+
+/** Vista de admin: además, el usuario y los datos del pago. */
+const adminOrderSelect = {
+  ...orderSelect,
+  userId: true,
+  paymentId: true,
+  paymentStatus: true,
+  updatedAt: true,
 } satisfies Prisma.OrderSelect;
 
 type OrderWithItems = Prisma.OrderGetPayload<{ select: typeof orderSelect }>;
@@ -137,7 +147,10 @@ export class OrdersService {
       if (count === 0) {
         await this.throwInvalidTransition(tx, id, status);
       }
-      return tx.order.findUniqueOrThrow({ where: { id }, select: orderSelect });
+      return tx.order.findUniqueOrThrow({
+        where: { id },
+        select: adminOrderSelect,
+      });
     });
 
     return toResponse(order);
@@ -169,9 +182,48 @@ export class OrdersService {
         });
       }
 
-      return tx.order.findUniqueOrThrow({ where: { id }, select: orderSelect });
+      return tx.order.findUniqueOrThrow({
+        where: { id },
+        select: adminOrderSelect,
+      });
     });
 
+    return toResponse(order);
+  }
+
+  /** Todas las órdenes (admin), de la más nueva a la más vieja. */
+  async findAll({ page, limit, status, email }: FindAdminOrdersQueryDto) {
+    const where: Prisma.OrderWhereInput = {
+      ...(status && { status }),
+      ...(email && { buyerEmail: { contains: email, mode: 'insensitive' } }),
+    };
+
+    const [orders, total] = await this.prisma.$transaction([
+      this.prisma.order.findMany({
+        where,
+        select: adminOrderSelect,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+
+    return {
+      data: orders.map(toResponse),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+  }
+
+  /** Detalle de una orden (admin). */
+  async findOne(id: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id },
+      select: adminOrderSelect,
+    });
+    if (!order) {
+      throw new NotFoundException(`No existe la orden con id ${id}`);
+    }
     return toResponse(order);
   }
 
@@ -229,7 +281,11 @@ export class OrdersService {
   }
 }
 
-function toResponse({ total, items, ...order }: OrderWithItems) {
+function toResponse<T extends Pick<OrderWithItems, 'total' | 'items'>>({
+  total,
+  items,
+  ...order
+}: T) {
   return {
     ...order,
     total: total.toNumber(),

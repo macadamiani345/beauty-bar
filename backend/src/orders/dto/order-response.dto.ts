@@ -67,3 +67,29 @@ export class PaginatedOrdersResponseDto {
 
   meta: PaginationMetaDto;
 }
+
+/** Vista de admin: suma el usuario y los datos del pago. */
+export class AdminOrderResponseDto extends OrderResponseDto {
+  /**
+   * null si fue una compra como invitado.
+   * @example "8b2f6a3e-1c4d-4e5f-9a7b-0c1d2e3f4a5b"
+   */
+  userId: string | null;
+
+  /** Id del pago en Mercado Pago. */
+  paymentId: string | null;
+
+  /**
+   * Último estado informado por Mercado Pago.
+   * @example "approved"
+   */
+  paymentStatus: string | null;
+
+  updatedAt: Date;
+}
+
+export class PaginatedAdminOrdersResponseDto {
+  data: AdminOrderResponseDto[];
+
+  meta: PaginationMetaDto;
+}

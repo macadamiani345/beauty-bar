@@ -432,3 +432,79 @@ describe('OrdersService.findExpiredPendingIds', () => {
     });
   });
 });
+
+describe('OrdersService: vistas de admin', () => {
+  const ORDER_ID = 'c4a1e7d2-5b3f-4e8a-9c6d-1f2e3a4b5c6d';
+  const adminOrder = {
+    id: ORDER_ID,
+    status: OrderStatus.PAID,
+    total: new Prisma.Decimal('60.27'),
+    buyerName: 'Ana García',
+    buyerEmail: 'ana@example.com',
+    buyerPhone: null,
+    createdAt: new Date('2026-08-10T12:00:00Z'),
+    updatedAt: new Date('2026-08-10T12:05:00Z'),
+    userId: null,
+    paymentId: '123456',
+    paymentStatus: 'approved',
+    items: [],
+  };
+  let service: OrdersService;
+  let prisma: {
+    order: { findMany: jest.Mock; count: jest.Mock; findUnique: jest.Mock };
+    $transaction: jest.Mock;
+  };
+
+  beforeEach(async () => {
+    prisma = {
+      order: {
+        findMany: jest.fn().mockResolvedValue([adminOrder]),
+        count: jest.fn().mockResolvedValue(1),
+        findUnique: jest.fn(),
+      },
+      $transaction: jest.fn((queries: Promise<unknown>[]) =>
+        Promise.all(queries),
+      ),
+    };
+    const moduleRef = await Test.createTestingModule({
+      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+    }).compile();
+    service = moduleRef.get(OrdersService);
+  });
+
+  it('findAll filtra por estado y por parte del email del comprador', async () => {
+    await service.findAll({
+      page: 1,
+      limit: 12,
+      status: OrderStatus.PAID,
+      email: 'ANA@',
+    });
+
+    expect(prisma.order.count).toHaveBeenCalledWith({
+      where: {
+        status: OrderStatus.PAID,
+        buyerEmail: { contains: 'ANA@', mode: 'insensitive' },
+      },
+    });
+  });
+
+  it('findAll sin filtros lista todas e incluye los datos del pago', async () => {
+    const result = await service.findAll({ page: 1, limit: 12 });
+
+    expect(prisma.order.count).toHaveBeenCalledWith({ where: {} });
+    expect(result.data[0]).toMatchObject({
+      userId: null,
+      paymentId: '123456',
+      paymentStatus: 'approved',
+      total: 60.27,
+    });
+  });
+
+  it('findOne responde 404 si la orden no existe', async () => {
+    prisma.order.findUnique.mockResolvedValue(null);
+
+    await expect(service.findOne(ORDER_ID)).rejects.toThrow(
+      new NotFoundException(`No existe la orden con id ${ORDER_ID}`),
+    );
+  });
+});

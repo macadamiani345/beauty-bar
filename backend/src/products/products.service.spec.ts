@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -34,8 +38,11 @@ function createPrismaMock() {
       findMany: jest.fn(),
       count: jest.fn(),
       findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      updateMany: jest.fn(),
     },
     category: {
       findMany: jest.fn(),
@@ -167,6 +174,87 @@ describe('ProductsService', () => {
         data: [],
         meta: { page: 1, limit: 12, total: 0, totalPages: 0 },
       });
+    });
+  });
+
+  describe('findAllForAdmin', () => {
+    beforeEach(() => {
+      prisma.product.findMany.mockResolvedValue([buildProduct()]);
+      prisma.product.count.mockResolvedValue(1);
+    });
+
+    it('sin filtros incluye activos e inactivos', async () => {
+      await service.findAllForAdmin({ page: 1, limit: 12 });
+
+      expect(prisma.product.count).toHaveBeenCalledWith({ where: {} });
+    });
+
+    it('filtra por estado, stock bajo, categoría y nombre', async () => {
+      await service.findAllForAdmin({
+        page: 1,
+        limit: 12,
+        isActive: false,
+        maxStock: 0,
+        category: 'rubores',
+        search: 'rubor',
+      });
+
+      expect(prisma.product.count).toHaveBeenCalledWith({
+        where: {
+          isActive: false,
+          stock: { lte: 0 },
+          categories: { some: { category: { slug: 'rubores' } } },
+          name: { contains: 'rubor', mode: 'insensitive' },
+        },
+      });
+    });
+  });
+
+  describe('adjustStock', () => {
+    beforeEach(() => {
+      prisma.product.updateMany.mockResolvedValue({ count: 1 });
+      prisma.product.findUniqueOrThrow.mockResolvedValue(
+        buildProduct({ stock: 25 }),
+      );
+    });
+
+    it('suma stock de forma atómica, sin condición', async () => {
+      const result = await service.adjustStock(PRODUCT_ID, 10);
+
+      expect(prisma.product.updateMany).toHaveBeenCalledWith({
+        where: { id: PRODUCT_ID },
+        data: { stock: { increment: 10 } },
+      });
+      expect(result.stock).toBe(25);
+    });
+
+    it('resta solo si alcanza el stock', async () => {
+      await service.adjustStock(PRODUCT_ID, -3);
+
+      expect(prisma.product.updateMany).toHaveBeenCalledWith({
+        where: { id: PRODUCT_ID, stock: { gte: 3 } },
+        data: { stock: { increment: -3 } },
+      });
+    });
+
+    it('responde 409 si el stock quedaría negativo', async () => {
+      prisma.product.updateMany.mockResolvedValue({ count: 0 });
+      prisma.product.findUnique.mockResolvedValue({ stock: 2 });
+
+      await expect(service.adjustStock(PRODUCT_ID, -3)).rejects.toThrow(
+        new ConflictException(
+          'No se pueden restar 3 unidades: el stock actual es 2',
+        ),
+      );
+    });
+
+    it('responde 404 si el producto no existe', async () => {
+      prisma.product.updateMany.mockResolvedValue({ count: 0 });
+      prisma.product.findUnique.mockResolvedValue(null);
+
+      await expect(service.adjustStock(PRODUCT_ID, 5)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
