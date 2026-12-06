@@ -2,11 +2,14 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
+import { OrderStatus } from '../../generated/prisma/enums';
 import { PaginationQueryDto } from '../common/dto/pagination.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
+import { previousStatuses } from './order-status';
 
 /** Lo que se devuelve de una orden: sin userId ni datos internos del pago. */
 const orderSelect = {
@@ -104,6 +107,88 @@ export class OrdersService {
     });
 
     return toResponse(order);
+  }
+
+  /**
+   * Cambia el estado de una orden respetando ORDER_STATUS_TRANSITIONS.
+   * PAID no se acepta acá: solo lo registra la confirmación del pago.
+   * CANCELLED devuelve el stock (ver cancel).
+   */
+  async updateStatus(id: string, status: OrderStatus) {
+    if (status === OrderStatus.PAID) {
+      throw new BadRequestException(
+        'El estado PAID solo lo registra la confirmación del pago',
+      );
+    }
+    if (status === OrderStatus.CANCELLED) {
+      return this.cancel(id);
+    }
+
+    const order = await this.prisma.$transaction(async (tx) => {
+      // El estado actual va en el WHERE: si otro proceso lo cambió, no se pisa.
+      const { count } = await tx.order.updateMany({
+        where: { id, status: { in: previousStatuses(status) } },
+        data: { status },
+      });
+      if (count === 0) {
+        await this.throwInvalidTransition(tx, id, status);
+      }
+      return tx.order.findUniqueOrThrow({ where: { id }, select: orderSelect });
+    });
+
+    return toResponse(order);
+  }
+
+  /**
+   * Cancela una orden PENDING y devuelve su stock, en una transacción.
+   * Si dos procesos cancelan la misma orden a la vez, solo uno devuelve el stock.
+   */
+  async cancel(id: string) {
+    const order = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.order.updateMany({
+        where: { id, status: { in: previousStatuses(OrderStatus.CANCELLED) } },
+        data: { status: OrderStatus.CANCELLED },
+      });
+      if (count === 0) {
+        await this.throwInvalidTransition(tx, id, OrderStatus.CANCELLED);
+      }
+
+      const items = await tx.orderItem.findMany({
+        where: { orderId: id },
+        select: { productId: true, quantity: true },
+        orderBy: { productId: 'asc' }, // mismo orden de bloqueo que create
+      });
+      for (const { productId, quantity } of items) {
+        await tx.product.update({
+          where: { id: productId },
+          data: { stock: { increment: quantity } },
+        });
+      }
+
+      return tx.order.findUniqueOrThrow({ where: { id }, select: orderSelect });
+    });
+
+    return toResponse(order);
+  }
+
+  /** 404 si la orden no existe; 409 si su estado actual no permite el cambio. */
+  private async throwInvalidTransition(
+    tx: Prisma.TransactionClient,
+    id: string,
+    to: OrderStatus,
+  ): Promise<never> {
+    const current = await tx.order.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    if (!current) {
+      throw new NotFoundException(`No existe la orden con id ${id}`);
+    }
+    throw new ConflictException(
+      current.status === to
+        ? `La orden ya está en estado ${to}`
+        : `No se puede pasar una orden de ${current.status} a ${to}`,
+    );
   }
 
   /** Historial del usuario, de la orden más nueva a la más vieja. */

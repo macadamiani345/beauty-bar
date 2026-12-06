@@ -1,4 +1,8 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '../../generated/prisma/client';
 import { OrderStatus } from '../../generated/prisma/enums';
@@ -261,6 +265,141 @@ describe('OrdersService.findByUser', () => {
       limit: 10,
       total: 21,
       totalPages: 3,
+    });
+  });
+});
+
+describe('OrdersService: cambios de estado', () => {
+  const ORDER_ID = 'c4a1e7d2-5b3f-4e8a-9c6d-1f2e3a4b5c6d';
+  let service: OrdersService;
+  let tx: {
+    order: {
+      updateMany: jest.Mock;
+      findUnique: jest.Mock;
+      findUniqueOrThrow: jest.Mock;
+    };
+    orderItem: { findMany: jest.Mock };
+    product: { update: jest.Mock };
+  };
+
+  beforeEach(async () => {
+    tx = {
+      order: {
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findUnique: jest.fn(),
+        findUniqueOrThrow: jest.fn().mockResolvedValue({
+          id: ORDER_ID,
+          status: OrderStatus.CANCELLED,
+          total: new Prisma.Decimal('100'),
+          buyerName: 'Ana',
+          buyerEmail: 'ana@example.com',
+          buyerPhone: null,
+          createdAt: new Date('2026-08-10T12:00:00Z'),
+          items: [],
+        }),
+      },
+      orderItem: {
+        findMany: jest.fn().mockResolvedValue([
+          { productId: BASE, quantity: 3 },
+          { productId: RUBOR, quantity: 2 },
+        ]),
+      },
+      product: { update: jest.fn() },
+    };
+    const prisma = {
+      $transaction: jest.fn((fn: (client: typeof tx) => unknown) => fn(tx)),
+    };
+    const moduleRef = await Test.createTestingModule({
+      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+    }).compile();
+    service = moduleRef.get(OrdersService);
+  });
+
+  describe('cancel', () => {
+    it('cancela solo si está PENDING y devuelve el stock de cada ítem', async () => {
+      const result = await service.cancel(ORDER_ID);
+
+      expect(tx.order.updateMany).toHaveBeenCalledWith({
+        where: { id: ORDER_ID, status: { in: [OrderStatus.PENDING] } },
+        data: { status: OrderStatus.CANCELLED },
+      });
+      expect(tx.product.update.mock.calls).toEqual([
+        [{ where: { id: BASE }, data: { stock: { increment: 3 } } }],
+        [{ where: { id: RUBOR }, data: { stock: { increment: 2 } } }],
+      ]);
+      expect(result.status).toBe(OrderStatus.CANCELLED);
+    });
+
+    it('responde 409 sin devolver stock si la orden ya no está PENDING', async () => {
+      tx.order.updateMany.mockResolvedValue({ count: 0 });
+      tx.order.findUnique.mockResolvedValue({ status: OrderStatus.PAID });
+
+      await expect(service.cancel(ORDER_ID)).rejects.toThrow(
+        new ConflictException(
+          'No se puede pasar una orden de PAID a CANCELLED',
+        ),
+      );
+      expect(tx.product.update).not.toHaveBeenCalled();
+    });
+
+    it('avisa si la orden ya estaba cancelada', async () => {
+      tx.order.updateMany.mockResolvedValue({ count: 0 });
+      tx.order.findUnique.mockResolvedValue({ status: OrderStatus.CANCELLED });
+
+      await expect(service.cancel(ORDER_ID)).rejects.toThrow(
+        new ConflictException('La orden ya está en estado CANCELLED'),
+      );
+      expect(tx.product.update).not.toHaveBeenCalled();
+    });
+
+    it('responde 404 si la orden no existe', async () => {
+      tx.order.updateMany.mockResolvedValue({ count: 0 });
+      tx.order.findUnique.mockResolvedValue(null);
+
+      await expect(service.cancel(ORDER_ID)).rejects.toThrow(
+        new NotFoundException(`No existe la orden con id ${ORDER_ID}`),
+      );
+    });
+  });
+
+  describe('updateStatus', () => {
+    it.each([
+      [OrderStatus.SHIPPED, [OrderStatus.PAID]],
+      [OrderStatus.DELIVERED, [OrderStatus.SHIPPED]],
+    ])('pasa a %s solo desde %j, sin tocar el stock', async (status, from) => {
+      await service.updateStatus(ORDER_ID, status);
+
+      expect(tx.order.updateMany).toHaveBeenCalledWith({
+        where: { id: ORDER_ID, status: { in: from } },
+        data: { status },
+      });
+      expect(tx.product.update).not.toHaveBeenCalled();
+    });
+
+    it('CANCELLED pasa por cancel y devuelve el stock', async () => {
+      await service.updateStatus(ORDER_ID, OrderStatus.CANCELLED);
+
+      expect(tx.product.update).toHaveBeenCalledTimes(2);
+    });
+
+    it('rechaza PAID con 400', async () => {
+      await expect(
+        service.updateStatus(ORDER_ID, OrderStatus.PAID),
+      ).rejects.toThrow(BadRequestException);
+      expect(tx.order.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('responde 409 con una transición inválida', async () => {
+      tx.order.updateMany.mockResolvedValue({ count: 0 });
+      tx.order.findUnique.mockResolvedValue({ status: OrderStatus.PENDING });
+
+      await expect(
+        service.updateStatus(ORDER_ID, OrderStatus.DELIVERED),
+      ).rejects.toThrow(
+        new ConflictException(
+          'No se puede pasar una orden de PENDING a DELIVERED',
+        ),
+      );
     });
   });
 });
