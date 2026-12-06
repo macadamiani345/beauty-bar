@@ -403,3 +403,32 @@ describe('OrdersService: cambios de estado', () => {
     });
   });
 });
+
+describe('OrdersService.findExpiredPendingIds', () => {
+  it('busca las PENDING creadas hace más de 30 minutos, las más viejas primero', async () => {
+    const prisma = {
+      order: {
+        findMany: jest.fn().mockResolvedValue([{ id: 'a' }, { id: 'b' }]),
+      },
+    };
+    const moduleRef = await Test.createTestingModule({
+      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+    }).compile();
+    const service = moduleRef.get(OrdersService);
+
+    const ids = await service.findExpiredPendingIds(
+      new Date('2026-08-10T12:00:00Z'),
+    );
+
+    expect(ids).toEqual(['a', 'b']);
+    expect(prisma.order.findMany).toHaveBeenCalledWith({
+      where: {
+        status: OrderStatus.PENDING,
+        createdAt: { lt: new Date('2026-08-10T11:30:00Z') },
+      },
+      select: { id: true },
+      orderBy: { createdAt: 'asc' },
+      take: 100,
+    });
+  });
+});

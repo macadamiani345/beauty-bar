@@ -10,6 +10,10 @@ import { PaginationQueryDto } from '../common/dto/pagination.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { previousStatuses } from './order-status';
+import {
+  EXPIRATION_BATCH_SIZE,
+  PENDING_ORDER_TTL_MINUTES,
+} from './orders.constants';
 
 /** Lo que se devuelve de una orden: sin userId ni datos internos del pago. */
 const orderSelect = {
@@ -169,6 +173,18 @@ export class OrdersService {
     });
 
     return toResponse(order);
+  }
+
+  /** Ids de órdenes PENDING creadas hace más de PENDING_ORDER_TTL_MINUTES, las más viejas primero. */
+  async findExpiredPendingIds(now = new Date()): Promise<string[]> {
+    const limit = new Date(now.getTime() - PENDING_ORDER_TTL_MINUTES * 60_000);
+    const orders = await this.prisma.order.findMany({
+      where: { status: OrderStatus.PENDING, createdAt: { lt: limit } },
+      select: { id: true },
+      orderBy: { createdAt: 'asc' },
+      take: EXPIRATION_BATCH_SIZE,
+    });
+    return orders.map((order) => order.id);
   }
 
   /** 404 si la orden no existe; 409 si su estado actual no permite el cambio. */
