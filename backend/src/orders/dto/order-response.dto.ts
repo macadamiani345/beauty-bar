@@ -62,6 +62,15 @@ export class OrderResponseDto {
   items: OrderItemResponseDto[];
 }
 
+/** Respuesta de POST /orders: la orden y adónde redirigir para pagar. */
+export class CreatedOrderResponseDto extends OrderResponseDto {
+  /**
+   * Página de pago de Mercado Pago. Vence junto con la orden (30 minutos).
+   * @example "https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=123-abc"
+   */
+  paymentUrl: string;
+}
+
 export class PaginatedOrdersResponseDto {
   data: OrderResponseDto[];
 

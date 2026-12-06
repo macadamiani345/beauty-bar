@@ -2,11 +2,14 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { OrderStatus } from '../../generated/prisma/enums';
 import { PaginationQueryDto } from '../common/dto/pagination.dto';
+import { PaymentGateway } from '../payments/payment-gateway';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { FindAdminOrdersQueryDto } from './dto/find-admin-orders-query.dto';
@@ -50,14 +53,62 @@ type OrderWithItems = Prisma.OrderGetPayload<{ select: typeof orderSelect }>;
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(OrdersService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly paymentGateway: PaymentGateway,
+  ) {}
+
+  /**
+   * Crea la orden (reservando el stock) y la preferencia de pago.
+   * Devuelve la orden y la URL de pago a la que se redirige al comprador.
+   * Si la pasarela falla, cancela la orden para liberar el stock y responde 503.
+   */
+  async create(dto: CreateOrderDto, userId?: string) {
+    const order = await this.reserve(dto, userId);
+
+    try {
+      const { checkoutUrl } = await this.paymentGateway.createCheckout({
+        orderId: order.id,
+        items: order.items.map(({ product, quantity, unitPrice }) => ({
+          productId: product.id,
+          name: product.name,
+          quantity,
+          unitPrice,
+        })),
+        buyer: { name: order.buyerName, email: order.buyerEmail },
+        expiresAt: new Date(
+          order.createdAt.getTime() + PENDING_ORDER_TTL_MINUTES * 60_000,
+        ),
+      });
+      return { ...order, paymentUrl: checkoutUrl };
+    } catch (error) {
+      this.logger.error(
+        `No se pudo iniciar el pago de la orden ${order.id}; se cancela`,
+        error instanceof Error ? error.stack : String(error),
+      );
+      await this.cancel(order.id).catch((cancelError: unknown) =>
+        // Si tampoco se puede cancelar, la tarea de vencimiento la cancela después.
+        this.logger.error(
+          `No se pudo cancelar la orden ${order.id}`,
+          cancelError instanceof Error
+            ? cancelError.stack
+            : String(cancelError),
+        ),
+      );
+      throw new ServiceUnavailableException(
+        'No se pudo iniciar el pago. Intentá de nuevo en unos minutos.',
+      );
+    }
+  }
 
   /**
    * Crea la orden y descuenta el stock en una sola transacción: si algún
    * producto no está disponible o no alcanza el stock, no se guarda nada.
    * Los precios salen siempre de la base, nunca del cliente.
    */
-  async create(dto: CreateOrderDto, userId?: string) {
+  private async reserve(dto: CreateOrderDto, userId?: string) {
     const order = await this.prisma.$transaction(async (tx) => {
       const productIds = dto.items.map((item) => item.productId);
       const products = await tx.product.findMany({

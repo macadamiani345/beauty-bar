@@ -66,4 +66,37 @@ describe('validateEnv', () => {
       }),
     ).toThrow('JWT_ACCESS_EXPIRES_IN tiene que ser menor');
   });
+
+  describe('Mercado Pago', () => {
+    it('en desarrollo, las credenciales son opcionales y FRONTEND_URL tiene valor por defecto', () => {
+      const env = validateEnv(validEnv);
+
+      expect(env.MP_ACCESS_TOKEN).toBeUndefined();
+      expect(env.API_PUBLIC_URL).toBeUndefined();
+      expect(env.FRONTEND_URL).toBe('http://localhost:5173');
+    });
+
+    it.each(['MP_ACCESS_TOKEN', 'API_PUBLIC_URL'])(
+      'en producción exige %s',
+      (name) => {
+        const production = {
+          ...validEnv,
+          NODE_ENV: 'production',
+          MP_ACCESS_TOKEN: 'APP_USR-token',
+          API_PUBLIC_URL: 'https://api.example.com',
+        };
+
+        expect(() => validateEnv(production)).not.toThrow();
+        expect(() => validateEnv({ ...production, [name]: undefined })).toThrow(
+          `${name} es obligatoria en producción`,
+        );
+      },
+    );
+
+    it('rechaza una API_PUBLIC_URL que no es https', () => {
+      expect(() =>
+        validateEnv({ ...validEnv, API_PUBLIC_URL: 'http://api.example.com' }),
+      ).toThrow('API_PUBLIC_URL tiene que empezar con https://');
+    });
+  });
 });

@@ -1,11 +1,14 @@
 import {
   BadRequestException,
   ConflictException,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Prisma } from '../../generated/prisma/client';
 import { OrderStatus } from '../../generated/prisma/enums';
+import { PaymentGateway } from '../payments/payment-gateway';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { OrdersService } from './orders.service';
@@ -26,6 +29,15 @@ function createTxMock() {
   };
 }
 
+function createGatewayMock() {
+  return {
+    createCheckout: jest.fn().mockResolvedValue({
+      preferenceId: 'pref-1',
+      checkoutUrl: 'https://mp.test/checkout/pref-1',
+    }),
+  };
+}
+
 const buyer = {
   buyerName: 'Ana García',
   buyerEmail: 'ana@example.com',
@@ -34,9 +46,11 @@ const buyer = {
 describe('OrdersService.create', () => {
   let service: OrdersService;
   let tx: ReturnType<typeof createTxMock>;
+  let gateway: ReturnType<typeof createGatewayMock>;
 
   beforeEach(async () => {
     tx = createTxMock();
+    gateway = createGatewayMock();
     tx.product.findMany.mockResolvedValue(dbProducts);
     tx.product.updateMany.mockResolvedValue({ count: 1 });
     tx.order.create.mockImplementation(
@@ -56,7 +70,11 @@ describe('OrdersService.create', () => {
     };
 
     const moduleRef = await Test.createTestingModule({
-      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        OrdersService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: PaymentGateway, useValue: gateway },
+      ],
     }).compile();
     service = moduleRef.get(OrdersService);
   });
@@ -177,6 +195,95 @@ describe('OrdersService.create', () => {
     expect(tx.order.create).not.toHaveBeenCalled();
   });
 
+  describe('pago', () => {
+    const createdOrder = {
+      id: 'orden-1',
+      status: OrderStatus.PENDING,
+      total: new Prisma.Decimal('60.27'),
+      buyerName: buyer.buyerName,
+      buyerEmail: buyer.buyerEmail,
+      buyerPhone: null,
+      createdAt: new Date('2026-08-10T12:00:00Z'),
+      items: [
+        {
+          quantity: 3,
+          unitPrice: new Prisma.Decimal('19.99'),
+          product: {
+            id: RUBOR,
+            name: 'Rubor líquido',
+            slug: 'rubor',
+            imageUrl: null,
+          },
+        },
+      ],
+    };
+
+    beforeEach(() => {
+      tx.order.create.mockResolvedValue(createdOrder);
+      jest.spyOn(Logger.prototype, 'error').mockImplementation();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('crea el pago con los datos de la orden guardada y devuelve paymentUrl', async () => {
+      const result = await service.create(dto());
+
+      expect(gateway.createCheckout).toHaveBeenCalledWith({
+        orderId: 'orden-1',
+        items: [
+          {
+            productId: RUBOR,
+            name: 'Rubor líquido',
+            quantity: 3,
+            unitPrice: 19.99,
+          },
+        ],
+        buyer: { name: 'Ana García', email: 'ana@example.com' },
+        // createdAt + 30 minutos: el pago vence junto con la orden.
+        expiresAt: new Date('2026-08-10T12:30:00Z'),
+      });
+      expect(result).toMatchObject({
+        id: 'orden-1',
+        total: 60.27,
+        paymentUrl: 'https://mp.test/checkout/pref-1',
+      });
+    });
+
+    it('si la pasarela falla, cancela la orden (libera el stock) y responde 503', async () => {
+      gateway.createCheckout.mockRejectedValue(new Error('timeout'));
+      const cancel = jest
+        .spyOn(service, 'cancel')
+        .mockResolvedValue({} as never);
+
+      await expect(service.create(dto())).rejects.toThrow(
+        new ServiceUnavailableException(
+          'No se pudo iniciar el pago. Intentá de nuevo en unos minutos.',
+        ),
+      );
+      expect(cancel).toHaveBeenCalledWith('orden-1');
+    });
+
+    it('responde 503 aunque tampoco se pueda cancelar (la cancela el vencimiento)', async () => {
+      gateway.createCheckout.mockRejectedValue(new Error('timeout'));
+      jest
+        .spyOn(service, 'cancel')
+        .mockRejectedValue(new Error('se cayó la base'));
+
+      await expect(service.create(dto())).rejects.toThrow(
+        ServiceUnavailableException,
+      );
+    });
+
+    it('no crea el pago si la orden no se pudo crear', async () => {
+      tx.product.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.create(dto())).rejects.toThrow(ConflictException);
+      expect(gateway.createCheckout).not.toHaveBeenCalled();
+    });
+  });
+
   it('convierte los importes de la respuesta a number', async () => {
     tx.order.create.mockResolvedValue({
       id: 'orden-1',
@@ -242,7 +349,11 @@ describe('OrdersService.findByUser', () => {
       ]),
     };
     const moduleRef = await Test.createTestingModule({
-      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        OrdersService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: PaymentGateway, useValue: createGatewayMock() },
+      ],
     }).compile();
     const service = moduleRef.get(OrdersService);
 
@@ -310,7 +421,11 @@ describe('OrdersService: cambios de estado', () => {
       $transaction: jest.fn((fn: (client: typeof tx) => unknown) => fn(tx)),
     };
     const moduleRef = await Test.createTestingModule({
-      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        OrdersService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: PaymentGateway, useValue: createGatewayMock() },
+      ],
     }).compile();
     service = moduleRef.get(OrdersService);
   });
@@ -412,7 +527,11 @@ describe('OrdersService.findExpiredPendingIds', () => {
       },
     };
     const moduleRef = await Test.createTestingModule({
-      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        OrdersService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: PaymentGateway, useValue: createGatewayMock() },
+      ],
     }).compile();
     const service = moduleRef.get(OrdersService);
 
@@ -467,7 +586,11 @@ describe('OrdersService: vistas de admin', () => {
       ),
     };
     const moduleRef = await Test.createTestingModule({
-      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        OrdersService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: PaymentGateway, useValue: createGatewayMock() },
+      ],
     }).compile();
     service = moduleRef.get(OrdersService);
   });

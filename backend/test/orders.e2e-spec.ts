@@ -4,8 +4,10 @@ import request, { Response } from 'supertest';
 import { App } from 'supertest/types';
 import { OrderStatus, Role } from '../generated/prisma/enums';
 import { AppModule } from '../src/app.module';
+import { PaymentGateway } from '../src/payments/payment-gateway';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { bearer, loginAs } from './utils/auth';
+import { FakePaymentGateway } from './utils/fake-payment-gateway';
 import { resetDatabase } from './utils/database';
 import { seedCatalog } from './utils/fixtures';
 
@@ -46,6 +48,7 @@ describe('Orders (e2e)', () => {
   let prisma: PrismaService;
   let catalog: Awaited<ReturnType<typeof seedCatalog>>;
   const api = () => request(app.getHttpServer());
+  const paymentGateway = new FakePaymentGateway();
 
   const stockOf = async (id: string) =>
     (await prisma.product.findUniqueOrThrow({ where: { id } })).stock;
@@ -53,7 +56,10 @@ describe('Orders (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(PaymentGateway)
+      .useValue(paymentGateway)
+      .compile();
 
     app = moduleRef.createNestApplication({ logger: false });
     await app.init();
@@ -61,6 +67,7 @@ describe('Orders (e2e)', () => {
   });
 
   beforeEach(async () => {
+    paymentGateway.reset();
     await resetDatabase(prisma);
     catalog = await seedCatalog(prisma);
   });
@@ -105,6 +112,70 @@ describe('Orders (e2e)', () => {
       });
       expect(stored.userId).toBeNull();
       expect(stored.total.toString()).toBe('94301');
+    });
+
+    it('devuelve la URL de pago, creada con los precios de la base y el vencimiento de la orden', async () => {
+      const res = await api()
+        .post('/orders')
+        .send({ items: cart(), ...BUYER })
+        .expect(201);
+
+      const { id, createdAt } = order(res);
+      expect((res.body as { paymentUrl: string }).paymentUrl).toBe(
+        `https://mp.test/checkout?pref_id=pref-${id}`,
+      );
+      expect(paymentGateway.requests).toEqual([
+        {
+          orderId: id,
+          items: [
+            {
+              productId: catalog.products.baseBarra.id,
+              name: 'Base en barra',
+              quantity: 1,
+              unitPrice: 21300,
+            },
+            {
+              productId: catalog.products.ruborLiquido.id,
+              name: 'Rubor líquido rosa',
+              quantity: 2,
+              unitPrice: 36500.5,
+            },
+          ],
+          buyer: { name: 'Ana García', email: 'ana@example.com' },
+          expiresAt: new Date(new Date(createdAt).getTime() + 30 * 60_000),
+        },
+      ]);
+    });
+
+    it('si Mercado Pago falla, responde 503, cancela la orden y devuelve el stock', async () => {
+      paymentGateway.failNext = true;
+
+      const res = await api()
+        .post('/orders')
+        .send({ items: cart(), ...BUYER })
+        .expect(503);
+
+      expect(error(res).message).toBe(
+        'No se pudo iniciar el pago. Intentá de nuevo en unos minutos.',
+      );
+      const orders = await prisma.order.findMany();
+      expect(orders.map((o) => o.status)).toEqual(['CANCELLED']);
+      expect(await stockOf(catalog.products.ruborLiquido.id)).toBe(15);
+      expect(await stockOf(catalog.products.baseBarra.id)).toBe(18);
+    });
+
+    it('no pide un pago si la orden se rechaza', async () => {
+      await api()
+        .post('/orders')
+        .send({
+          items: [
+            { productId: catalog.products.ruborLiquido.id, quantity: 16 },
+          ],
+          ...BUYER,
+        })
+        .expect(409);
+
+      expect(paymentGateway.requests).toEqual([]);
     });
 
     it('descuenta el stock de cada producto', async () => {

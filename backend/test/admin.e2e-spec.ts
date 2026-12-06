@@ -5,8 +5,10 @@ import { App } from 'supertest/types';
 import { OrderStatus, Role } from '../generated/prisma/enums';
 import { AppModule } from '../src/app.module';
 import { OrderExpirationTask } from '../src/orders/order-expiration.task';
+import { PaymentGateway } from '../src/payments/payment-gateway';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { bearer, loginAs } from './utils/auth';
+import { FakePaymentGateway } from './utils/fake-payment-gateway';
 import { resetDatabase } from './utils/database';
 import { seedCatalog } from './utils/fixtures';
 
@@ -42,6 +44,7 @@ describe('Admin (e2e)', () => {
   let catalog: Awaited<ReturnType<typeof seedCatalog>>;
   let adminToken: string;
   const api = () => request(app.getHttpServer());
+  const paymentGateway = new FakePaymentGateway();
 
   const stockOf = async (id: string) =>
     (await prisma.product.findUniqueOrThrow({ where: { id } })).stock;
@@ -66,7 +69,10 @@ describe('Admin (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(PaymentGateway)
+      .useValue(paymentGateway)
+      .compile();
 
     app = moduleRef.createNestApplication({ logger: false });
     await app.init();
@@ -74,6 +80,7 @@ describe('Admin (e2e)', () => {
   });
 
   beforeEach(async () => {
+    paymentGateway.reset();
     await resetDatabase(prisma);
     catalog = await seedCatalog(prisma);
     adminToken = await loginAs(app, prisma, Role.ADMIN);
