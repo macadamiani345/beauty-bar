@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
+import { PaginationQueryDto } from '../common/dto/pagination.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 
@@ -103,6 +104,27 @@ export class OrdersService {
     });
 
     return toResponse(order);
+  }
+
+  /** Historial del usuario, de la orden más nueva a la más vieja. */
+  async findByUser(userId: string, { page, limit }: PaginationQueryDto) {
+    const where: Prisma.OrderWhereInput = { userId };
+
+    const [orders, total] = await this.prisma.$transaction([
+      this.prisma.order.findMany({
+        where,
+        select: orderSelect,
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+
+    return {
+      data: orders.map(toResponse),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
   }
 }
 

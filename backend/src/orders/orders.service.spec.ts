@@ -213,3 +213,54 @@ describe('OrdersService.create', () => {
     ]);
   });
 });
+
+describe('OrdersService.findByUser', () => {
+  it('pagina las órdenes del usuario de la más nueva a la más vieja', async () => {
+    const prisma = {
+      order: {
+        findMany: jest.fn().mockReturnValue('findMany'),
+        count: jest.fn().mockReturnValue('count'),
+      },
+      $transaction: jest.fn().mockResolvedValue([
+        [
+          {
+            id: 'orden-1',
+            status: OrderStatus.PAID,
+            total: new Prisma.Decimal('60.27'),
+            buyerName: 'Ana García',
+            buyerEmail: 'ana@example.com',
+            buyerPhone: null,
+            createdAt: new Date('2026-08-10T12:00:00Z'),
+            items: [],
+          },
+        ],
+        21,
+      ]),
+    };
+    const moduleRef = await Test.createTestingModule({
+      providers: [OrdersService, { provide: PrismaService, useValue: prisma }],
+    }).compile();
+    const service = moduleRef.get(OrdersService);
+
+    const result = await service.findByUser(USER_ID, { page: 3, limit: 10 });
+
+    expect(prisma.order.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: USER_ID },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+        skip: 20,
+        take: 10,
+      }),
+    );
+    expect(prisma.order.count).toHaveBeenCalledWith({
+      where: { userId: USER_ID },
+    });
+    expect(result.data[0].total).toBe(60.27);
+    expect(result.meta).toEqual({
+      page: 3,
+      limit: 10,
+      total: 21,
+      totalPages: 3,
+    });
+  });
+});
