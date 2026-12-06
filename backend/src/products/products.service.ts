@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,6 +8,7 @@ import { Prisma } from '../../generated/prisma/client';
 import { slugify } from '../common/utils/slugify';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
+import { FindAdminProductsQueryDto } from './dto/find-admin-products-query.dto';
 import { FindProductsQueryDto } from './dto/find-products-query.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 
@@ -25,15 +27,40 @@ type ProductWithCategories = Prisma.ProductGetPayload<{
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll({ page, limit, category, search }: FindProductsQueryDto) {
-    const where: Prisma.ProductWhereInput = {
-      isActive: true,
-      ...(category && {
-        categories: { some: { category: { slug: category } } },
-      }),
-      ...(search && { name: { contains: search, mode: 'insensitive' } }),
-    };
+  /** Catálogo público: solo productos activos. */
+  findAll({ page, limit, category, search }: FindProductsQueryDto) {
+    return this.list(
+      { isActive: true, ...catalogFilters(category, search) },
+      page,
+      limit,
+    );
+  }
 
+  /** Listado de admin: incluye inactivos y permite filtrar por stock bajo. */
+  findAllForAdmin({
+    page,
+    limit,
+    category,
+    search,
+    isActive,
+    maxStock,
+  }: FindAdminProductsQueryDto) {
+    return this.list(
+      {
+        ...catalogFilters(category, search),
+        ...(isActive !== undefined && { isActive }),
+        ...(maxStock !== undefined && { stock: { lte: maxStock } }),
+      },
+      page,
+      limit,
+    );
+  }
+
+  private async list(
+    where: Prisma.ProductWhereInput,
+    page: number,
+    limit: number,
+  ) {
     const [products, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({
         where,
@@ -105,6 +132,36 @@ export class ProductsService {
     return toResponse(product);
   }
 
+  /**
+   * Suma o resta stock de forma atómica (sin pisar descuentos de compras
+   * simultáneas, como pasaría con un PATCH de stock absoluto). Nunca deja el
+   * stock negativo.
+   */
+  async adjustStock(id: string, delta: number) {
+    const { count } = await this.prisma.product.updateMany({
+      where: { id, ...(delta < 0 && { stock: { gte: -delta } }) },
+      data: { stock: { increment: delta } },
+    });
+    if (count === 0) {
+      const product = await this.prisma.product.findUnique({
+        where: { id },
+        select: { stock: true },
+      });
+      if (!product) {
+        throw new NotFoundException(`No existe el producto con id ${id}`);
+      }
+      throw new ConflictException(
+        `No se pueden restar ${-delta} unidades: el stock actual es ${product.stock}`,
+      );
+    }
+
+    const product = await this.prisma.product.findUniqueOrThrow({
+      where: { id },
+      include: productInclude,
+    });
+    return toResponse(product);
+  }
+
   /** Baja lógica: los productos con órdenes no se pueden borrar físicamente. */
   async remove(id: string) {
     await this.prisma.product.update({
@@ -128,6 +185,18 @@ export class ProductsService {
       );
     }
   }
+}
+
+function catalogFilters(
+  category?: string,
+  search?: string,
+): Prisma.ProductWhereInput {
+  return {
+    ...(category && {
+      categories: { some: { category: { slug: category } } },
+    }),
+    ...(search && { name: { contains: search, mode: 'insensitive' } }),
+  };
 }
 
 function toResponse({ price, categories, ...product }: ProductWithCategories) {

@@ -62,8 +62,43 @@ export class OrderResponseDto {
   items: OrderItemResponseDto[];
 }
 
+/** Respuesta de POST /orders: la orden y adónde redirigir para pagar. */
+export class CreatedOrderResponseDto extends OrderResponseDto {
+  /**
+   * Página de pago de Mercado Pago. Vence junto con la orden (30 minutos).
+   * @example "https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=123-abc"
+   */
+  paymentUrl: string;
+}
+
 export class PaginatedOrdersResponseDto {
   data: OrderResponseDto[];
+
+  meta: PaginationMetaDto;
+}
+
+/** Vista de admin: suma el usuario y los datos del pago. */
+export class AdminOrderResponseDto extends OrderResponseDto {
+  /**
+   * null si fue una compra como invitado.
+   * @example "8b2f6a3e-1c4d-4e5f-9a7b-0c1d2e3f4a5b"
+   */
+  userId: string | null;
+
+  /** Id del pago en Mercado Pago. */
+  paymentId: string | null;
+
+  /**
+   * Último estado informado por Mercado Pago.
+   * @example "approved"
+   */
+  paymentStatus: string | null;
+
+  updatedAt: Date;
+}
+
+export class PaginatedAdminOrdersResponseDto {
+  data: AdminOrderResponseDto[];
 
   meta: PaginationMetaDto;
 }

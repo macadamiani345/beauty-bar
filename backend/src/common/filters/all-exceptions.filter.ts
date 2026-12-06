@@ -30,14 +30,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const status = httpException.getStatus();
 
     if (status >= 500) {
-      const prismaCode =
-        exception instanceof Prisma.PrismaClientKnownRequestError
-          ? ` (Prisma ${exception.code})`
-          : '';
-      this.logger.error(
-        `${request.method} ${request.originalUrl}${prismaCode}`,
-        exception instanceof Error ? exception.stack : String(exception),
-      );
+      this.log5xx(exception, request, status, httpException.message);
     }
 
     const body = httpException.getResponse();
@@ -53,6 +46,35 @@ export class AllExceptionsFilter implements ExceptionFilter {
       path: request.originalUrl,
       timestamp: new Date().toISOString(),
     });
+  }
+
+  /**
+   * Un 5xx lanzado a propósito (ej: 503 porque Mercado Pago no responde) se
+   * registra en una línea: quien lo lanzó ya registró la causa con su stack.
+   * Un error inesperado (un bug, un error de Prisma no contemplado) se
+   * registra con el stack completo.
+   */
+  private log5xx(
+    exception: unknown,
+    request: Request,
+    status: number,
+    message: string,
+  ) {
+    const route = `${request.method} ${request.originalUrl}`;
+
+    if (exception instanceof HttpException) {
+      this.logger.warn(`${route} → ${status}: ${message}`);
+      return;
+    }
+
+    const prismaCode =
+      exception instanceof Prisma.PrismaClientKnownRequestError
+        ? ` (Prisma ${exception.code})`
+        : '';
+    this.logger.error(
+      `${route}${prismaCode}`,
+      exception instanceof Error ? exception.stack : String(exception),
+    );
   }
 
   private toHttpException(exception: unknown): HttpException {
