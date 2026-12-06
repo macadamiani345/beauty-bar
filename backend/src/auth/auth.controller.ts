@@ -5,11 +5,9 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
-  ApiBearerAuth,
   ApiConflictResponse,
   ApiOperation,
   ApiTags,
@@ -17,12 +15,12 @@ import {
 } from '@nestjs/swagger';
 import { UserResponseDto } from '../users/dto/user-response.dto';
 import { AuthService } from './auth.service';
+import { Auth } from './decorators/auth.decorator';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RegisterDto } from './dto/register.dto';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import type { AuthenticatedUser } from './types/authenticated-user';
 
 @ApiTags('auth')
@@ -67,12 +65,8 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth()
+  @Auth()
   @ApiOperation({ summary: 'Obtener el perfil del usuario autenticado' })
-  @ApiUnauthorizedResponse({
-    description: 'Falta el token de acceso, o es inválido o está vencido',
-  })
   me(@CurrentUser() user: AuthenticatedUser): Promise<UserResponseDto> {
     return this.authService.getProfile(user.id);
   }
