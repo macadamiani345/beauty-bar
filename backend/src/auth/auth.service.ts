@@ -76,6 +76,15 @@ export class AuthService {
     return this.buildAuthResult(user);
   }
 
+  async getProfile(userId: string): Promise<PublicUser> {
+    const user = await this.usersService.findById(userId);
+    if (!user) {
+      // El token es válido, pero la cuenta ya no existe.
+      throw new UnauthorizedException('Token de acceso inválido o vencido');
+    }
+    return user;
+  }
+
   private async verifyRefreshToken(
     token: string,
   ): Promise<RefreshTokenPayload> {
