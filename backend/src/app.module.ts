@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env.validation';
@@ -11,5 +10,4 @@ import { validateEnv } from './config/env.validation';
     }),
   ],
 })
-
 export class AppModule {}
