@@ -79,17 +79,23 @@ model ProductCategory {
 }
 
 model Order {
-  id        String      @id @default(uuid())
-  userId    String      @map("user_id")
-  status    OrderStatus @default(PENDING)
-  total     Decimal     @db.Decimal(10, 2)
-  createdAt DateTime    @default(now()) @map("created_at")
-  updatedAt DateTime    @updatedAt @map("updated_at")
+  id            String      @id @default(uuid())
+  userId        String?     @map("user_id")
+  status        OrderStatus @default(PENDING)
+  total         Decimal     @db.Decimal(10, 2)
+  buyerName     String      @map("buyer_name")
+  buyerEmail    String      @map("buyer_email")
+  buyerPhone    String?     @map("buyer_phone")
+  paymentId     String?     @unique @map("payment_id")
+  paymentStatus String?     @map("payment_status")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
 
-  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   items OrderItem[]
 
   @@index([userId])
+  @@index([status])
   @@map("orders")
 }
 
