@@ -1,5 +1,12 @@
 import 'dotenv/config';
+import { isEmail } from 'class-validator';
 import { PrismaClient } from '../generated/prisma/client';
+import { Role } from '../generated/prisma/enums';
+import {
+  hashPassword,
+  PASSWORD_MAX_BYTES,
+  PASSWORD_MIN_LENGTH,
+} from '../src/auth/password';
 
 const prisma = new PrismaClient();
 
@@ -234,6 +241,9 @@ const products: ProductSeed[] = [
 ];
 
 async function main() {
+  // Primero se valida la configuración del admin: si está mal, no se escribe nada.
+  const admin = readAdminConfig();
+
   for (const category of categories) {
     await prisma.category.upsert({
       where: { slug: category.slug },
@@ -270,6 +280,70 @@ async function main() {
 
   console.log(
     `Seed completo: ${categories.length} categorías, ${products.length} productos.`,
+  );
+
+  if (admin) {
+    await seedAdmin(admin);
+  } else {
+    console.log(
+      'ADMIN_EMAIL y ADMIN_PASSWORD no están definidas: no se crea ningún admin.',
+    );
+  }
+}
+
+type AdminConfig = { email: string; password: string };
+
+/**
+ * Lee y valida ADMIN_EMAIL y ADMIN_PASSWORD antes de escribir nada en la base.
+ * Devuelve null si no están definidas (no se crea ningún admin).
+ */
+function readAdminConfig(): AdminConfig | null {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+
+  if (!email && !password) {
+    return null;
+  }
+  if (!email || !password) {
+    throw new Error(
+      'Definí ADMIN_EMAIL y ADMIN_PASSWORD juntas, o ninguna de las dos.',
+    );
+  }
+  if (!isEmail(email)) {
+    throw new Error('ADMIN_EMAIL no es un email válido.');
+  }
+  if (
+    password.length < PASSWORD_MIN_LENGTH ||
+    Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES
+  ) {
+    throw new Error(
+      `ADMIN_PASSWORD tiene que tener al menos ${PASSWORD_MIN_LENGTH} caracteres y no superar los ${PASSWORD_MAX_BYTES} bytes.`,
+    );
+  }
+  return { email, password };
+}
+
+/** Crea el admin, o actualiza uno existente (rol y contraseña). Nunca muestra la contraseña. */
+async function seedAdmin({ email, password }: AdminConfig) {
+  const passwordHash = await hashPassword(password);
+  const existing = await prisma.user.findUnique({ where: { email } });
+
+  await prisma.user.upsert({
+    where: { email },
+    update: { role: Role.ADMIN, passwordHash },
+    create: {
+      email,
+      passwordHash,
+      firstName: 'Admin',
+      lastName: 'Beauty Bar',
+      role: Role.ADMIN,
+    },
+  });
+
+  console.log(
+    existing
+      ? `Admin actualizado: ${email} (rol ADMIN y contraseña de ADMIN_PASSWORD).`
+      : `Admin creado: ${email}.`,
   );
 }
 

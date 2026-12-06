@@ -19,6 +19,8 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { Role } from '../../generated/prisma/enums';
+import { Auth } from '../auth/decorators/auth.decorator';
 import { CreateProductDto } from './dto/create-product.dto';
 import { FindProductsQueryDto } from './dto/find-products-query.dto';
 import {
@@ -55,6 +57,7 @@ export class ProductsController {
   }
 
   @Post()
+  @Auth(Role.ADMIN)
   @ApiOperation({ summary: 'Crear un producto' })
   @ApiBadRequestResponse({
     description: 'Datos inválidos o categorías inexistentes',
@@ -65,6 +68,7 @@ export class ProductsController {
   }
 
   @Patch(':id')
+  @Auth(Role.ADMIN)
   @ApiOperation({
     summary: 'Actualizar un producto',
     description:
@@ -83,6 +87,7 @@ export class ProductsController {
   }
 
   @Delete(':id')
+  @Auth(Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Dar de baja un producto',

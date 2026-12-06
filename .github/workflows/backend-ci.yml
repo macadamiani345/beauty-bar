@@ -77,7 +77,8 @@ jobs:
       DATABASE_URL: postgresql://beautybar:beautybar@localhost:5432/beautybar_test?schema=public
       DIRECT_URL: postgresql://beautybar:beautybar@localhost:5432/beautybar_test?schema=public
       PORT: 3001
-      JWT_SECRET: jwt_secret_descartable_solo_para_ci_0123456789
+      JWT_ACCESS_SECRET: jwt_access_secret_descartable_solo_para_ci_0123
+      JWT_REFRESH_SECRET: jwt_refresh_secret_descartable_solo_para_ci_0123
 
     steps:
       - name: Checkout

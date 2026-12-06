@@ -18,6 +18,8 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { Role } from '../../generated/prisma/enums';
+import { Auth } from '../auth/decorators/auth.decorator';
 import { CategoriesService } from './categories.service';
 import { CategoryResponseDto } from './dto/category-response.dto';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -42,6 +44,7 @@ export class CategoriesController {
   }
 
   @Post()
+  @Auth(Role.ADMIN)
   @ApiOperation({ summary: 'Crear una categoría' })
   @ApiBadRequestResponse({ description: 'Datos inválidos' })
   @ApiConflictResponse({
@@ -52,6 +55,7 @@ export class CategoriesController {
   }
 
   @Patch(':id')
+  @Auth(Role.ADMIN)
   @ApiOperation({ summary: 'Actualizar una categoría' })
   @ApiBadRequestResponse({ description: 'Datos inválidos' })
   @ApiNotFoundResponse({ description: 'La categoría no existe' })
@@ -66,6 +70,7 @@ export class CategoriesController {
   }
 
   @Delete(':id')
+  @Auth(Role.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Eliminar una categoría',

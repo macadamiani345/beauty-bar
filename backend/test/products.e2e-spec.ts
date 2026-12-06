@@ -2,12 +2,14 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request, { Response } from 'supertest';
 import { App } from 'supertest/types';
+import { Role } from '../generated/prisma/enums';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
 import {
   PaginatedProductsResponseDto,
   ProductResponseDto,
 } from '../src/products/dto/product-response.dto';
+import { bearer, loginAs } from './utils/auth';
 import { resetDatabase } from './utils/database';
 import { seedCatalog } from './utils/fixtures';
 
@@ -38,6 +40,7 @@ describe('Products (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let catalog: Awaited<ReturnType<typeof seedCatalog>>;
+  let adminToken: string;
 
   const api = () => request(app.getHttpServer());
 
@@ -54,6 +57,7 @@ describe('Products (e2e)', () => {
   beforeEach(async () => {
     await resetDatabase(prisma);
     catalog = await seedCatalog(prisma);
+    adminToken = await loginAs(app, prisma, Role.ADMIN);
   });
 
   afterAll(async () => {
@@ -222,6 +226,7 @@ describe('Products (e2e)', () => {
     it('crea un producto con slug autogenerado y valores por defecto', async () => {
       const res = await api()
         .post('/products')
+        .set(bearer(adminToken))
         .send({
           name: '  Iluminador Líquido Dorado  ',
           price: 15999.5,
@@ -252,6 +257,7 @@ describe('Products (e2e)', () => {
     it('responde 409 si el slug ya existe', async () => {
       const res = await api()
         .post('/products')
+        .set(bearer(adminToken))
         .send({ name: 'Otro rubor', slug: 'rubor-liquido-rosa', price: 100 })
         .expect(409);
 
@@ -265,6 +271,7 @@ describe('Products (e2e)', () => {
     it('responde 400 y no crea nada si hay categorías inexistentes', async () => {
       const res = await api()
         .post('/products')
+        .set(bearer(adminToken))
         .send({ name: 'Rubor nuevo', price: 100, categoryIds: [998, 999] })
         .expect(400);
 
@@ -277,6 +284,7 @@ describe('Products (e2e)', () => {
     it('responde 400 con un mensaje por cada campo inválido', async () => {
       const res = await api()
         .post('/products')
+        .set(bearer(adminToken))
         .send({ name: 'X', price: 10.123, stock: -1, imageUrl: 'no-es-url' })
         .expect(400);
 
@@ -290,6 +298,7 @@ describe('Products (e2e)', () => {
     it('rechaza propiedades que el DTO no declara', async () => {
       const res = await api()
         .post('/products')
+        .set(bearer(adminToken))
         .send({ name: 'X', price: 10, id: MISSING_ID })
         .expect(400);
 
@@ -301,6 +310,7 @@ describe('Products (e2e)', () => {
     it('actualiza campos y reemplaza las categorías si se envía categoryIds', async () => {
       const res = await api()
         .patch(`/products/${catalog.products.baseBarra.id}`)
+        .set(bearer(adminToken))
         .send({ price: 22000, categoryIds: [catalog.categories.rubores.id] })
         .expect(200);
 
@@ -311,6 +321,7 @@ describe('Products (e2e)', () => {
     it('conserva las categorías si no se envía categoryIds', async () => {
       const res = await api()
         .patch(`/products/${catalog.products.baseBarra.id}`)
+        .set(bearer(adminToken))
         .send({ stock: 3 })
         .expect(200);
 
@@ -324,13 +335,18 @@ describe('Products (e2e)', () => {
     it('reactiva un producto dado de baja', async () => {
       const { id } = catalog.products.baseDiscontinuada;
 
-      await api().patch(`/products/${id}`).send({ isActive: true }).expect(200);
+      await api()
+        .patch(`/products/${id}`)
+        .set(bearer(adminToken))
+        .send({ isActive: true })
+        .expect(200);
       await api().get(`/products/${id}`).expect(200);
     });
 
     it('responde 404 si el producto no existe', async () => {
       const res = await api()
         .patch(`/products/${MISSING_ID}`)
+        .set(bearer(adminToken))
         .send({ stock: 1 })
         .expect(404);
 
@@ -340,6 +356,7 @@ describe('Products (e2e)', () => {
     it('responde 409 si el nuevo slug ya lo usa otro producto', async () => {
       await api()
         .patch(`/products/${catalog.products.baseBarra.id}`)
+        .set(bearer(adminToken))
         .send({ slug: 'base-liquida-mate' })
         .expect(409);
     });
@@ -349,7 +366,7 @@ describe('Products (e2e)', () => {
     it('da de baja el producto sin borrarlo de la base', async () => {
       const { id } = catalog.products.ruborLiquido;
 
-      await api().delete(`/products/${id}`).expect(204);
+      await api().delete(`/products/${id}`).set(bearer(adminToken)).expect(204);
 
       await api().get(`/products/${id}`).expect(404);
       const list = await api().get('/products?search=rubor').expect(200);
@@ -360,7 +377,53 @@ describe('Products (e2e)', () => {
     });
 
     it('responde 404 si el producto no existe', async () => {
-      await api().delete(`/products/${MISSING_ID}`).expect(404);
+      await api()
+        .delete(`/products/${MISSING_ID}`)
+        .set(bearer(adminToken))
+        .expect(404);
+    });
+  });
+
+  describe('autorización de las escrituras', () => {
+    const write = (method: 'POST' | 'PATCH' | 'DELETE') => {
+      const id = catalog.products.baseBarra.id;
+      if (method === 'POST') {
+        return api().post('/products').send({ name: 'Nuevo', price: 100 });
+      }
+      if (method === 'PATCH') {
+        return api().patch(`/products/${id}`).send({ stock: 1 });
+      }
+      return api().delete(`/products/${id}`);
+    };
+
+    it.each(['POST', 'PATCH', 'DELETE'] as const)(
+      '%s sin token responde 401',
+      async (method) => {
+        const res = await write(method).expect(401);
+
+        expect(error(res).message).toBe('Falta el token de acceso');
+      },
+    );
+
+    it.each(['POST', 'PATCH', 'DELETE'] as const)(
+      '%s con token de customer responde 403 y no modifica nada',
+      async (method) => {
+        const customerToken = await loginAs(app, prisma, Role.CUSTOMER);
+
+        const res = await write(method).set(bearer(customerToken)).expect(403);
+
+        expect(error(res).message).toBe('No tenés permisos para esta acción');
+        expect(await prisma.product.count()).toBe(6);
+        const stored = await prisma.product.findUnique({
+          where: { id: catalog.products.baseBarra.id },
+        });
+        expect(stored).toMatchObject({ stock: 18, isActive: true });
+      },
+    );
+
+    it('las lecturas siguen siendo públicas', async () => {
+      await api().get('/products').expect(200);
+      await api().get(`/products/${catalog.products.baseBarra.id}`).expect(200);
     });
   });
 });
