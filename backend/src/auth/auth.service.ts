@@ -11,10 +11,9 @@ import type { Env } from '../config/env.validation';
 import { PublicUser, UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { hashPassword } from './password';
 import { AccessTokenPayload, RefreshTokenPayload } from './types/jwt-payload';
 
-/** Costo de bcrypt: ~250 ms por hash. OWASP recomienda 10 como mínimo. */
-export const BCRYPT_ROUNDS = 12;
 const JWT_ALGORITHM = 'HS256';
 
 export type AuthResult = {
@@ -29,7 +28,7 @@ export class AuthService {
    * Hash descartable para comparar cuando el email no existe:
    * así el login tarda lo mismo con y sin cuenta, y no revela qué emails están registrados.
    */
-  private readonly dummyHash = bcrypt.hash(randomUUID(), BCRYPT_ROUNDS);
+  private readonly dummyHash = hashPassword(randomUUID());
 
   constructor(
     private readonly usersService: UsersService,
@@ -45,7 +44,7 @@ export class AuthService {
       throw new ConflictException('Ya existe una cuenta con ese email');
     }
 
-    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const passwordHash = await hashPassword(password);
     const user = await this.usersService.create({ ...data, passwordHash });
     return this.buildAuthResult(user);
   }

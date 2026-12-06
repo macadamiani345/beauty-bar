@@ -8,10 +8,7 @@ import {
 import { MaxBytes } from '../../common/decorators/max-bytes.decorator';
 import { NormalizeEmail } from '../../common/decorators/normalize-email.decorator';
 import { Trim } from '../../common/decorators/trim.decorator';
-
-export const PASSWORD_MIN_LENGTH = 8;
-/** bcrypt ignora lo que pasa de 72 bytes. */
-export const PASSWORD_MAX_BYTES = 72;
+import { PASSWORD_MAX_BYTES, PASSWORD_MIN_LENGTH } from '../password';
 
 export class RegisterDto {
   /** @example "ana@example.com" */
