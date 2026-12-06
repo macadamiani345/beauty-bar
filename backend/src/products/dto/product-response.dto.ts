@@ -1,3 +1,4 @@
+import { PaginationMetaDto } from '../../common/dto/pagination.dto';
 import { CategoryResponseDto } from '../../categories/dto/category-response.dto';
 
 export class ProductResponseDto {
@@ -36,20 +37,6 @@ export class ProductResponseDto {
   updatedAt: Date;
 
   categories: CategoryResponseDto[];
-}
-
-export class PaginationMetaDto {
-  /** @example 1 */
-  page: number;
-
-  /** @example 12 */
-  limit: number;
-
-  /** @example 20 */
-  total: number;
-
-  /** @example 2 */
-  totalPages: number;
 }
 
 export class PaginatedProductsResponseDto {
