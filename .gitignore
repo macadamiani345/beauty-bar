@@ -13,6 +13,7 @@ backend/dist
 
 # Environment variables
 backend/.env
+backend/.env.test
 backend/generated/prisma
 
 # Editor

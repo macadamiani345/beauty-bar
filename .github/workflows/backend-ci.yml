@@ -47,3 +47,58 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # Postgres efímero para los e2e: se crea con el job y se destruye al terminar.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: beautybar
+          POSTGRES_PASSWORD: beautybar
+          POSTGRES_DB: beautybar_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U beautybar -d beautybar_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # Credenciales descartables, solo válidas dentro del contenedor de este job (no son secretos).
+    # La base tiene que terminar en _test: el globalSetup de los e2e lo verifica.
+    env:
+      DATABASE_URL: postgresql://beautybar:beautybar@localhost:5432/beautybar_test?schema=public
+      DIRECT_URL: postgresql://beautybar:beautybar@localhost:5432/beautybar_test?schema=public
+      PORT: 3001
+      JWT_SECRET: jwt_secret_descartable_solo_para_ci_0123456789
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar cliente de Prisma
+        run: npx prisma generate
+
+      - name: Tests unitarios
+        run: npm test
+
+      # El globalSetup aplica las migraciones sobre la base de test antes de correrlos.
+      - name: Tests e2e
+        run: npm run test:e2e
