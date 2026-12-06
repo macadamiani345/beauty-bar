@@ -11,41 +11,84 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { CreateProductDto } from './dto/create-product.dto';
 import { FindProductsQueryDto } from './dto/find-products-query.dto';
+import {
+  PaginatedProductsResponseDto,
+  ProductResponseDto,
+} from './dto/product-response.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductsService } from './products.service';
 
+@ApiTags('products')
 @Controller('products')
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   @Get()
-  findAll(@Query() query: FindProductsQueryDto) {
+  @ApiOperation({
+    summary: 'Listar productos activos',
+    description:
+      'Paginado, con filtro opcional por slug de categoría y búsqueda por nombre.',
+  })
+  @ApiBadRequestResponse({ description: 'Parámetros de consulta inválidos' })
+  findAll(
+    @Query() query: FindProductsQueryDto,
+  ): Promise<PaginatedProductsResponseDto> {
     return this.productsService.findAll(query);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
+  @ApiOperation({ summary: 'Obtener el detalle de un producto activo' })
+  @ApiBadRequestResponse({ description: 'El id no es un UUID' })
+  @ApiNotFoundResponse({ description: 'El producto no existe o está inactivo' })
+  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<ProductResponseDto> {
     return this.productsService.findOne(id);
   }
 
   @Post()
-  create(@Body() dto: CreateProductDto) {
+  @ApiOperation({ summary: 'Crear un producto' })
+  @ApiBadRequestResponse({
+    description: 'Datos inválidos o categorías inexistentes',
+  })
+  create(@Body() dto: CreateProductDto): Promise<ProductResponseDto> {
     return this.productsService.create(dto);
   }
 
   @Patch(':id')
+  @ApiOperation({
+    summary: 'Actualizar un producto',
+    description:
+      'Si se envía categoryIds, reemplaza las categorías actuales. Sirve también para reactivar un producto con isActive: true.',
+  })
+  @ApiBadRequestResponse({
+    description: 'Datos inválidos o categorías inexistentes',
+  })
+  @ApiNotFoundResponse({ description: 'El producto no existe' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateProductDto,
-  ) {
+  ): Promise<ProductResponseDto> {
     return this.productsService.update(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseUUIDPipe) id: string) {
+  @ApiOperation({
+    summary: 'Dar de baja un producto',
+    description:
+      'Baja lógica (isActive = false): el producto deja de aparecer en el catálogo, pero se conserva para el historial de órdenes.',
+  })
+  @ApiNoContentResponse({ description: 'Producto dado de baja' })
+  @ApiNotFoundResponse({ description: 'El producto no existe' })
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.productsService.remove(id);
   }
 }
