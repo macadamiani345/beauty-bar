@@ -54,6 +54,7 @@ function CartProvider({ children }: CartProviderProps) {
           toast('info', 'Producto eliminado', 1000);
         }
       },
+      limpiarCarrito: () => dispatch({ type: 'clear' }),
       vaciarCarrito: () => {
         void Swal.fire({
           title: '¿Estás seguro?',

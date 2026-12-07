@@ -1,0 +1,102 @@
+.pago-resultado {
+  max-width: 640px;
+  margin: var(--sp-30) auto var(--sp-40);
+  padding: 0 var(--sp-15);
+}
+
+/* Basado en el mensaje de "orden exitosa" del checkout original. */
+.pago-resultado__caja {
+  display: grid;
+  gap: var(--sp-12);
+  padding: var(--sp-25);
+  border: 1px solid;
+  border-radius: 8px;
+  text-align: center;
+
+  h2 {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    color: var(--color-texto-general);
+  }
+
+  p {
+    font-size: var(--fs-base);
+    color: var(--color-texto-general);
+  }
+}
+
+.pago-resultado__caja--aprobado {
+  border-color: #cce5cc;
+  background: #e9f7e9;
+}
+
+.pago-resultado__caja--en-proceso {
+  border-color: #f3dfa8;
+  background: #fff8e6;
+}
+
+.pago-resultado__caja--rechazado,
+.pago-resultado__caja--no-completado {
+  border-color: #f2c9c9;
+  background: #fdf0f0;
+}
+
+.pago-resultado__pedido {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+/* Número de pedido, como en el checkout original. */
+.orden-id {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #ffffff;
+  font-family: monospace;
+  font-size: var(--fs-sm);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.pago-resultado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-10);
+  margin-top: var(--sp-8);
+
+  a {
+    padding: 0.75em 1.3em;
+    border-radius: 4px;
+    font-size: var(--fs-base);
+    text-decoration: none;
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+
+  .btn-confirmar {
+    background: var(--color-texto-general);
+    color: #ffffff;
+
+    &:hover {
+      background: var(--color-texto-negro);
+    }
+  }
+
+  .btn-secundario {
+    border: 1px solid var(--color-texto-general);
+    color: var(--color-texto-general);
+
+    &:hover {
+      background: var(--color-texto-general);
+      color: #ffffff;
+    }
+  }
+}
+
+.pago-resultado .pago-resultado__nota {
+  font-size: var(--fs-sm);
+  color: var(--color-texto-nombre);
+}

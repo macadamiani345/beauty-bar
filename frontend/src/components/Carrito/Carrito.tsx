@@ -83,6 +83,9 @@ function Carrito() {
       {carrito.length > 0 && (
         <div className="totalCompraCarrito">
           <p>Total: {formatPrice(totalPrecio)}</p>
+          <Link to="/checkout" className="btn-comprar">
+            Ir al Checkout
+          </Link>
           <p className="aclaracion">
             El total final se confirma al crear el pedido.
           </p>

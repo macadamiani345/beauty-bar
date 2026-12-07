@@ -1,0 +1,152 @@
+/* Basado en el CheckoutForm del frontend original. */
+.checkout-container {
+  max-width: 1000px;
+  margin: var(--sp-20) auto var(--sp-40);
+  padding: 0 var(--sp-15);
+
+  .tituloPagina {
+    margin: 0 0 var(--sp-20);
+  }
+
+  .btn-volver {
+    display: inline-block;
+    margin-top: var(--sp-10);
+    color: var(--color-texto-general);
+  }
+}
+
+/* Resumen y formulario lado a lado; en pantallas angostas, uno debajo del otro. */
+.checkout-contenido {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+  gap: var(--sp-25);
+
+  h3 {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    margin-bottom: var(--sp-10);
+    color: var(--color-texto-general);
+  }
+}
+
+.checkout-resumen {
+  padding: var(--sp-20);
+  border-radius: 8px;
+  background-color: var(--color-fondo-pagina);
+
+  ul {
+    list-style: none;
+    margin: var(--sp-10) 0;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-10);
+    padding: var(--sp-8) 0;
+    border-bottom: 1px solid var(--color-borde-cajas);
+    font-size: var(--fs-sm);
+    color: var(--color-texto-nombre);
+  }
+
+  .total {
+    margin-top: var(--sp-10);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--color-texto-general);
+  }
+}
+
+.checkout-editar {
+  display: inline-block;
+  margin-top: var(--sp-10);
+  font-size: var(--fs-sm);
+  color: var(--color-texto-general);
+}
+
+.checkout-form {
+  display: grid;
+  gap: var(--sp-12);
+  padding: var(--sp-20);
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: var(--fs-base);
+    color: var(--color-texto-general);
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--color-borde-input);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: var(--fs-input);
+    transition: border-color 0.3s;
+
+    &:focus {
+      border-color: var(--color-hover);
+      outline: none;
+    }
+  }
+
+  .opcional {
+    color: var(--color-texto-nombre);
+    font-size: var(--fs-sm);
+  }
+
+  /* El mismo botón oscuro que el login. */
+  .btn-confirmar {
+    padding: 0.85em 1.3em;
+    border: none;
+    border-radius: 4px;
+    background: var(--color-texto-general);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: var(--fs-base);
+    cursor: pointer;
+    transition: background 0.3s;
+
+    &:hover:not(:disabled) {
+      background: var(--color-texto-negro);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+  }
+}
+
+.checkout-invitado {
+  padding: var(--sp-10);
+  border-radius: 6px;
+  background: var(--color-fondo-pagina);
+  font-size: var(--fs-sm);
+  color: var(--color-texto-general);
+
+  a {
+    color: inherit;
+  }
+}
+
+.checkout-error {
+  display: grid;
+  gap: 4px;
+  color: #d33;
+  font-size: var(--fs-sm);
+
+  a {
+    color: inherit;
+  }
+}
+
+.checkout-aclaracion {
+  font-size: var(--fs-xs);
+  color: var(--color-texto-nombre);
+}
