@@ -1,5 +1,5 @@
-import fundadoraImg from '../../assets/img/fundadora.jpg';
-import historiaImg from '../../assets/img/imagenhistoria.jpg';
+import fundadoraImg from '../../assets/img/fundadora.webp';
+import historiaImg from '../../assets/img/imagenhistoria.webp';
 import './Conoce.css';
 
 function Conoce() {
@@ -17,7 +17,11 @@ function Conoce() {
             </p>
           </div>
           <div className="columnaImagen">
-            <img src={fundadoraImg} alt="Fotografía de la fundadora" width="150" />
+            <img
+              src={fundadoraImg}
+              alt="Fotografía de la fundadora"
+              width="150"
+            />
           </div>
         </div>
       </section>

@@ -1,7 +1,7 @@
-import publicidadRB from '../../assets/img/carruselimg/publicidadRB.jpg';
-import publicidadABH from '../../assets/img/carruselimg/publicidadABH.jpg';
-import publicidadND from '../../assets/img/carruselimg/publicidadND.jpg';
-import publicidadRB2 from '../../assets/img/carruselimg/publicidadRB2.jpg';
+import publicidadRB from '../../assets/img/carruselimg/publicidadRB.webp';
+import publicidadABH from '../../assets/img/carruselimg/publicidadABH.webp';
+import publicidadND from '../../assets/img/carruselimg/publicidadND.webp';
+import publicidadRB2 from '../../assets/img/carruselimg/publicidadRB2.webp';
 import './Carrusel.css';
 
 function Carrusel() {
@@ -18,7 +18,10 @@ function Carrusel() {
           />
         </li>
         <li>
-          <img src={publicidadND} alt="Promoción de maquillaje Natasha Denona" />
+          <img
+            src={publicidadND}
+            alt="Promoción de maquillaje Natasha Denona"
+          />
         </li>
         <li>
           <img src={publicidadRB2} alt="Promoción de maquillaje Rare Beauty" />

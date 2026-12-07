@@ -1,4 +1,4 @@
-import imagenTienda from '../../assets/img/tienda.jpg';
+import imagenTienda from '../../assets/img/tienda.webp';
 import './Tienda.css';
 
 function Tienda() {

@@ -79,7 +79,7 @@ const products: ProductSeed[] = [
     brand: 'Charlotte Tilbury',
     price: '49.00',
     stock: 10,
-    imageUrl: '/products/bases/baseCT.jpg',
+    imageUrl: '/products/bases/baseCT.webp',
     categories: ['bases'],
   },
   {
@@ -88,7 +88,7 @@ const products: ProductSeed[] = [
     brand: 'Charlotte Tilbury',
     price: '46.00',
     stock: 10,
-    imageUrl: '/products/bases/baseCT2.jpg',
+    imageUrl: '/products/bases/baseCT2.webp',
     categories: ['bases'],
   },
   {
@@ -97,7 +97,7 @@ const products: ProductSeed[] = [
     brand: 'Dior Beauty',
     price: '45.00',
     stock: 10,
-    imageUrl: '/products/bases/basedior.jpg',
+    imageUrl: '/products/bases/basedior.webp',
     categories: ['bases'],
     isNew: true,
   },
@@ -107,7 +107,7 @@ const products: ProductSeed[] = [
     brand: 'Dior Beauty',
     price: '55.00',
     stock: 10,
-    imageUrl: '/products/bases/basedior2.jpg',
+    imageUrl: '/products/bases/basedior2.webp',
     categories: ['bases'],
   },
   {
@@ -116,7 +116,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '42.00',
     stock: 10,
-    imageUrl: '/products/bases/basemario.jpg',
+    imageUrl: '/products/bases/basemario.webp',
     categories: ['bases'],
   },
   {
@@ -125,7 +125,7 @@ const products: ProductSeed[] = [
     brand: 'Patrick Ta',
     price: '52.00',
     stock: 10,
-    imageUrl: '/products/bases/basePT.jpg',
+    imageUrl: '/products/bases/basePT.webp',
     categories: ['bases'],
   },
   {
@@ -134,7 +134,7 @@ const products: ProductSeed[] = [
     brand: 'Rare Beauty',
     price: '30.00',
     stock: 10,
-    imageUrl: '/products/bases/baseRB2.jpg',
+    imageUrl: '/products/bases/baseRB2.webp',
     categories: ['bases'],
   },
   // Bronzers
@@ -144,7 +144,7 @@ const products: ProductSeed[] = [
     brand: 'Charlotte Tilbury',
     price: '58.00',
     stock: 10,
-    imageUrl: '/products/bronzers/bronzerCT.jpg',
+    imageUrl: '/products/bronzers/bronzerCT.webp',
     categories: ['bronzers'],
     isNew: true,
   },
@@ -154,7 +154,7 @@ const products: ProductSeed[] = [
     brand: 'Dior Beauty',
     price: '50.00',
     stock: 10,
-    imageUrl: '/products/bronzers/bronzerdior.jpg',
+    imageUrl: '/products/bronzers/bronzerdior.webp',
     categories: ['bronzers'],
   },
   {
@@ -163,7 +163,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '36.00',
     stock: 10,
-    imageUrl: '/products/bronzers/bronzermario3.jpg',
+    imageUrl: '/products/bronzers/bronzermario3.webp',
     categories: ['bronzers'],
   },
   {
@@ -172,7 +172,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '34.00',
     stock: 10,
-    imageUrl: '/products/bronzers/bronzermario.jpg',
+    imageUrl: '/products/bronzers/bronzermario.webp',
     categories: ['bronzers'],
   },
   {
@@ -181,7 +181,7 @@ const products: ProductSeed[] = [
     brand: 'Rare Beauty',
     price: '28.00',
     stock: 10,
-    imageUrl: '/products/bronzers/bronzerRB2.jpg',
+    imageUrl: '/products/bronzers/bronzerRB2.webp',
     categories: ['bronzers'],
   },
   {
@@ -190,7 +190,7 @@ const products: ProductSeed[] = [
     brand: 'Rare Beauty',
     price: '28.00',
     stock: 10,
-    imageUrl: '/products/bronzers/bronzerRB.jpg',
+    imageUrl: '/products/bronzers/bronzerRB.webp',
     categories: ['bronzers'],
   },
   // Correctores
@@ -200,7 +200,7 @@ const products: ProductSeed[] = [
     brand: 'Charlotte Tilbury',
     price: '35.00',
     stock: 10,
-    imageUrl: '/products/correctores/correctorCT.jpg',
+    imageUrl: '/products/correctores/correctorCT.webp',
     categories: ['correctores'],
   },
   {
@@ -209,7 +209,7 @@ const products: ProductSeed[] = [
     brand: 'Dior Beauty',
     price: '32.00',
     stock: 10,
-    imageUrl: '/products/correctores/correctordior.jpg',
+    imageUrl: '/products/correctores/correctordior.webp',
     categories: ['correctores'],
   },
   {
@@ -218,7 +218,7 @@ const products: ProductSeed[] = [
     brand: 'Dior Beauty',
     price: '40.00',
     stock: 10,
-    imageUrl: '/products/correctores/correctordior2.jpg',
+    imageUrl: '/products/correctores/correctordior2.webp',
     categories: ['correctores'],
   },
   {
@@ -227,7 +227,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '29.00',
     stock: 10,
-    imageUrl: '/products/correctores/correctormario.jpg',
+    imageUrl: '/products/correctores/correctormario.webp',
     categories: ['correctores'],
     isNew: true,
   },
@@ -237,7 +237,7 @@ const products: ProductSeed[] = [
     brand: 'Rare Beauty',
     price: '24.00',
     stock: 10,
-    imageUrl: '/products/correctores/correctorRB.jpg',
+    imageUrl: '/products/correctores/correctorRB.webp',
     categories: ['correctores'],
   },
   // Rubores
@@ -247,7 +247,7 @@ const products: ProductSeed[] = [
     brand: 'Charlotte Tilbury',
     price: '42.00',
     stock: 10,
-    imageUrl: '/products/rubores/ruborCT.jpg',
+    imageUrl: '/products/rubores/ruborCT.webp',
     categories: ['rubores'],
     isNew: true,
   },
@@ -257,7 +257,7 @@ const products: ProductSeed[] = [
     brand: 'Dior Beauty',
     price: '40.00',
     stock: 10,
-    imageUrl: '/products/rubores/rubordior.jpg',
+    imageUrl: '/products/rubores/rubordior.webp',
     categories: ['rubores'],
   },
   {
@@ -266,7 +266,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '30.00',
     stock: 10,
-    imageUrl: '/products/rubores/rubormario2.jpg',
+    imageUrl: '/products/rubores/rubormario2.webp',
     categories: ['rubores'],
   },
   {
@@ -275,7 +275,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '30.00',
     stock: 10,
-    imageUrl: '/products/rubores/rubormario3.jpg',
+    imageUrl: '/products/rubores/rubormario3.webp',
     categories: ['rubores'],
   },
   {
@@ -284,7 +284,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '32.00',
     stock: 10,
-    imageUrl: '/products/rubores/rubormario.jpg',
+    imageUrl: '/products/rubores/rubormario.webp',
     categories: ['rubores'],
   },
   {
@@ -293,7 +293,7 @@ const products: ProductSeed[] = [
     brand: 'Rare Beauty',
     price: '25.00',
     stock: 10,
-    imageUrl: '/products/rubores/ruborRB.jpg',
+    imageUrl: '/products/rubores/ruborRB.webp',
     categories: ['rubores'],
   },
   {
@@ -302,7 +302,7 @@ const products: ProductSeed[] = [
     brand: 'Rare Beauty',
     price: '24.00',
     stock: 10,
-    imageUrl: '/products/rubores/ruborRB2.jpg',
+    imageUrl: '/products/rubores/ruborRB2.webp',
     categories: ['rubores'],
   },
   // Sombras
@@ -312,7 +312,7 @@ const products: ProductSeed[] = [
     brand: 'Charlotte Tilbury',
     price: '55.00',
     stock: 10,
-    imageUrl: '/products/sombras/sombrasCT.jpg',
+    imageUrl: '/products/sombras/sombrasCT.webp',
     categories: ['sombras'],
   },
   {
@@ -321,7 +321,7 @@ const products: ProductSeed[] = [
     brand: 'Dior Beauty',
     price: '65.00',
     stock: 10,
-    imageUrl: '/products/sombras/sombrasdior.jpg',
+    imageUrl: '/products/sombras/sombrasdior.webp',
     categories: ['sombras'],
   },
   {
@@ -330,7 +330,7 @@ const products: ProductSeed[] = [
     brand: 'Make-Up by Mario',
     price: '59.00',
     stock: 10,
-    imageUrl: '/products/sombras/sombrasmario.jpg',
+    imageUrl: '/products/sombras/sombrasmario.webp',
     categories: ['sombras'],
   },
   {
@@ -339,7 +339,7 @@ const products: ProductSeed[] = [
     brand: 'Patrick Ta',
     price: '70.00',
     stock: 10,
-    imageUrl: '/products/sombras/sombrasPT.jpg',
+    imageUrl: '/products/sombras/sombrasPT.webp',
     categories: ['sombras'],
     isNew: true,
   },
@@ -349,7 +349,7 @@ const products: ProductSeed[] = [
     brand: 'Patrick Ta',
     price: '70.00',
     stock: 10,
-    imageUrl: '/products/sombras/sombrasPT2.jpg',
+    imageUrl: '/products/sombras/sombrasPT2.webp',
     categories: ['sombras'],
   },
 ];

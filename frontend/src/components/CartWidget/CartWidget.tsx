@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import carrito from '../../assets/img/carrito.png';
+import carrito from '../../assets/img/carrito.webp';
 import { useCart } from '../../cart/useCart.ts';
 import './CartWidget.css';
 
