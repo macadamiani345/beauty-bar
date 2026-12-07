@@ -1,0 +1,48 @@
+.ubicacion {
+  width: 90%;
+  text-align: center;
+  justify-content: center;
+  margin: var(--sp-40) auto var(--sp-40) auto;
+
+  .contenedorTienda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-20);
+
+    .info {
+      flex: 1;
+      text-align: center;
+      padding: var(--sp-20);
+      margin: var(--sp-20);
+
+      p {
+        font-size: var(--fs-base);
+        color: var(--color-texto-general);
+        margin: var(--sp-10);
+      }
+
+      img {
+        width: 100%;
+        height: auto;
+        border-radius: 5%;
+        margin: auto;
+      }
+    }
+
+    .mapa {
+      flex: 1.5;
+      min-width: 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      iframe {
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 5px;
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+.extras {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  margin: var(--sp-30) var(--sp-30) var(--sp-30) var(--sp-30);
+  padding: var(--sp-20);
+  border-radius: 10px;
+  background-color: #f9f9f9;
+
+  gap: var(--sp-20);
+
+  /* El GIF se achica entero, sin recortes: alto automático según su ancho. */
+  img {
+    flex: 0 1 45%;
+    min-width: 0;
+    max-width: 500px;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  .contenedorTexto {
+    flex: 1 1 0;
+    padding: var(--sp-20);
+
+    h2 {
+      font-size: var(--fs-2xl);
+      color: var(--color-texto-general);
+      margin-bottom: var(--sp-15);
+    }
+  }
+}
+/* Tablet y celular: GIF arriba y texto abajo, a lo ancho. */
+@media (max-width: 900px) {
+  .extras {
+    flex-direction: column;
+    margin: var(--sp-20) var(--sp-10);
+    padding: var(--sp-15);
+
+    img {
+      flex: none;
+      width: 100%;
+    }
+
+    .contenedorTexto {
+      width: 100%;
+      padding: var(--sp-10) var(--sp-5);
+      text-align: center;
+    }
+  }
+}

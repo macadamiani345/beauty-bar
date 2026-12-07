@@ -1,0 +1,227 @@
+header {
+  p {
+    font-weight: 400;
+    font-size: var(--fs-base);
+    color: var(--color-texto-negro);
+    background-color: var(--color-fondo-seccion);
+    text-align: center;
+    padding: var(--sp-10);
+  }
+
+  .variosEncabezado {
+    width: 100%;
+    padding: var(--sp-10);
+    margin: var(--sp-10) 0;
+
+    .contenedor {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: var(--sp-15);
+      max-width: 1200px;
+      margin: 0 auto;
+
+      .fuenteLogo {
+        h1 {
+          font-size: var(--fs-2xl);
+          font-weight: 400;
+          text-align: left;
+          margin-right: var(--sp-50);
+        }
+
+        a {
+          color: var(--color-texto-negro);
+          text-decoration: none;
+        }
+      }
+
+      .buscador {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-8);
+
+        input {
+          padding: 8px;
+          width: 80%;
+          border: 1px solid var(--color-borde-input);
+          border-radius: 5px;
+          font-size: var(--fs-input);
+          font-family: inherit;
+          transition: border-color 0.3s;
+
+          &:focus {
+            border-color: var(--color-hover);
+            outline: none;
+          }
+        }
+
+        button {
+          display: grid;
+          place-items: center;
+          padding: 8px;
+          border: 1px solid var(--color-borde-input);
+          border-radius: 5px;
+          background: transparent;
+          color: var(--color-texto-general);
+          cursor: pointer;
+          transition:
+            color 0.3s,
+            border-color 0.3s;
+
+          &:hover,
+          &:focus {
+            color: var(--color-hover);
+            border-color: var(--color-hover);
+          }
+        }
+      }
+    }
+  }
+
+  nav {
+    background-color: var(--color-fondo-seccion);
+    padding: var(--sp-10) 0;
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      list-style-type: none;
+      margin: 0;
+      padding: 0;
+
+      li {
+        margin: 0 var(--sp-20);
+      }
+
+      a {
+        text-decoration: none;
+        color: var(--color-texto-negro);
+        font-size: var(--fs-md);
+        transition: color 0.3s;
+
+        &:hover,
+        &:focus,
+        &.active {
+          color: var(--color-hover);
+        }
+      }
+    }
+  }
+}
+
+/* El botón del menú solo aparece en pantallas chicas. */
+.menu-toggle {
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-borde-input);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-hover);
+  }
+}
+
+/* Tres barras dibujadas con la barra del medio y sus pseudo-elementos. */
+.menu-toggle__barras,
+.menu-toggle__barras::before,
+.menu-toggle__barras::after {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--color-texto-general);
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+}
+
+.menu-toggle__barras {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  &::before {
+    top: -6px;
+  }
+
+  &::after {
+    top: 6px;
+  }
+}
+
+/* Abierto: las barras forman una X. */
+.menu-toggle[aria-expanded='true'] .menu-toggle__barras {
+  background-color: transparent;
+
+  &::before {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  &::after {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+}
+
+@media (max-width: 640px) {
+  header .variosEncabezado {
+    margin: 0;
+
+    .contenedor {
+      grid-template-columns: 1fr auto auto;
+      gap: var(--sp-12);
+
+      .fuenteLogo h1 {
+        margin-right: 0;
+      }
+
+      .buscador {
+        grid-column: 1 / -1;
+        grid-row: 2;
+
+        input {
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  .menu-toggle {
+    display: grid;
+  }
+
+  /* Menú desplegable: oculto hasta que se toca el botón, en una columna. */
+  header nav {
+    display: none;
+    padding: 0;
+
+    &.abierto {
+      display: block;
+    }
+
+    ul {
+      flex-direction: column;
+
+      li {
+        margin: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.6);
+      }
+
+      a {
+        display: block;
+        padding: var(--sp-12) var(--sp-20);
+      }
+    }
+  }
+}

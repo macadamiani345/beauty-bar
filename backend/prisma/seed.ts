@@ -12,15 +12,56 @@ const prisma = new PrismaClient();
 
 type CategorySeed = { name: string; slug: string };
 
+/**
+ * Catálogo del proyecto original (Firestore). Las imágenes se sirven desde
+ * frontend/public/products hasta que se migren a Supabase Storage.
+ */
 type ProductSeed = {
   name: string;
   slug: string;
   brand: string;
-  description: string;
   price: string;
   stock: number;
+  imageUrl: string;
   categories: string[];
+  /** Marcado como "nuevo" en el proyecto original. */
+  isNew?: boolean;
 };
+
+/**
+ * Productos de ejemplo de una versión anterior del seed. Si siguen en la base
+ * se desactivan (baja lógica) en lugar de borrarse, porque pueden estar en
+ * órdenes.
+ */
+const legacyProductSlugs = [
+  'base-liquida-acabado-mate',
+  'base-serum-luminosa',
+  'base-en-barra-multiuso',
+  'bb-cream-fps-30',
+  'polvo-bronceador-terracota',
+  'bronzer-en-crema',
+  'paleta-contorno-iluminacion',
+  'stick-de-contorno',
+  'corrector-ojeras-alta-cobertura',
+  'corrector-de-color-verde',
+  'corrector-cremoso-hidratante',
+  'paleta-correctora-5-tonos',
+  'rubor-liquido-rosa',
+  'rubor-compacto-durazno',
+  'rubor-en-crema-multiuso',
+  'duo-rubor-bronzer',
+  'paleta-sombras-nude',
+  'sombra-liquida-glitter',
+  'paleta-sombras-calidas',
+  'sombra-en-barra',
+];
+
+/**
+ * El catálogo se ordena por fecha de alta, así que los productos "nuevos"
+ * reciben una fecha más reciente que el resto para aparecer primero.
+ */
+const NEW_PRODUCT_DATE = new Date('2026-12-01T00:00:00Z');
+const PRODUCT_DATE = new Date('2026-11-01T00:00:00Z');
 
 const categories: CategorySeed[] = [
   { name: 'Bases', slug: 'bases' },
@@ -33,209 +74,282 @@ const categories: CategorySeed[] = [
 const products: ProductSeed[] = [
   // Bases
   {
-    name: 'Base líquida acabado mate',
-    slug: 'base-liquida-acabado-mate',
-    brand: 'Maybelline',
-    description:
-      'Base de cobertura media a alta con acabado mate, ideal para piel mixta a grasa. Controla el brillo hasta 12 horas.',
-    price: '18900.00',
-    stock: 40,
+    name: 'Base Flawless Filter',
+    slug: 'charlotte-tilbury-base-flawless-filter',
+    brand: 'Charlotte Tilbury',
+    price: '49.00',
+    stock: 10,
+    imageUrl: '/products/bases/baseCT.webp',
     categories: ['bases'],
   },
   {
-    name: 'Base sérum luminosa',
-    slug: 'base-serum-luminosa',
-    brand: "L'Oréal Paris",
-    description:
-      'Base liviana con ácido hialurónico, cobertura ligera y acabado natural luminoso.',
-    price: '24500.00',
-    stock: 25,
+    name: 'Base Airbrush Flawless',
+    slug: 'charlotte-tilbury-base-airbrush-flawless',
+    brand: 'Charlotte Tilbury',
+    price: '46.00',
+    stock: 10,
+    imageUrl: '/products/bases/baseCT2.webp',
     categories: ['bases'],
   },
   {
-    name: 'Base en barra multiuso',
-    slug: 'base-en-barra-multiuso',
-    brand: 'NYX Professional Makeup',
-    description:
-      'Base en formato stick para cobertura localizada o total. También sirve como corrector.',
-    price: '21300.00',
-    stock: 18,
-    categories: ['bases', 'correctores'],
+    name: 'Base Backstage Face & Body',
+    slug: 'dior-beauty-base-backstage-face-body',
+    brand: 'Dior Beauty',
+    price: '45.00',
+    stock: 10,
+    imageUrl: '/products/bases/basedior.webp',
+    categories: ['bases'],
+    isNew: true,
   },
   {
-    name: 'BB cream con FPS 30',
-    slug: 'bb-cream-fps-30',
-    brand: 'Garnier',
-    description:
-      'Crema con color que hidrata, unifica el tono y protege del sol. Cobertura ligera para el día a día.',
-    price: '12800.00',
-    stock: 60,
+    name: 'Base Forever Skin Glow',
+    slug: 'dior-beauty-base-forever-skin-glow',
+    brand: 'Dior Beauty',
+    price: '55.00',
+    stock: 10,
+    imageUrl: '/products/bases/basedior2.webp',
     categories: ['bases'],
   },
-
+  {
+    name: 'Base SurrealSkin',
+    slug: 'make-up-by-mario-base-surrealskin',
+    brand: 'Make-Up by Mario',
+    price: '42.00',
+    stock: 10,
+    imageUrl: '/products/bases/basemario.webp',
+    categories: ['bases'],
+  },
+  {
+    name: 'Base Skin Finish',
+    slug: 'patrick-ta-base-skin-finish',
+    brand: 'Patrick Ta',
+    price: '52.00',
+    stock: 10,
+    imageUrl: '/products/bases/basePT.webp',
+    categories: ['bases'],
+  },
+  {
+    name: 'Base Liquid Touch',
+    slug: 'rare-beauty-base-liquid-touch',
+    brand: 'Rare Beauty',
+    price: '30.00',
+    stock: 10,
+    imageUrl: '/products/bases/baseRB2.webp',
+    categories: ['bases'],
+  },
   // Bronzers
   {
-    name: 'Polvo bronceador terracota',
-    slug: 'polvo-bronceador-terracota',
-    brand: 'Essence',
-    description:
-      'Bronzer compacto de tono cálido y acabado satinado, fácil de difuminar.',
-    price: '9600.00',
-    stock: 50,
+    name: 'Bronzer Beautiful Skin',
+    slug: 'charlotte-tilbury-bronzer-beautiful-skin',
+    brand: 'Charlotte Tilbury',
+    price: '58.00',
+    stock: 10,
+    imageUrl: '/products/bronzers/bronzerCT.webp',
+    categories: ['bronzers'],
+    isNew: true,
+  },
+  {
+    name: 'Bronzer Forever Natural',
+    slug: 'dior-beauty-bronzer-forever-natural',
+    brand: 'Dior Beauty',
+    price: '50.00',
+    stock: 10,
+    imageUrl: '/products/bronzers/bronzerdior.webp',
     categories: ['bronzers'],
   },
   {
-    name: 'Bronzer en crema',
-    slug: 'bronzer-en-crema',
+    name: 'Bronzer SoftSculpt',
+    slug: 'make-up-by-mario-bronzer-softsculpt',
+    brand: 'Make-Up by Mario',
+    price: '36.00',
+    stock: 10,
+    imageUrl: '/products/bronzers/bronzermario3.webp',
+    categories: ['bronzers'],
+  },
+  {
+    name: 'Bronzer SoftSculpt Stick',
+    slug: 'make-up-by-mario-bronzer-softsculpt-stick',
+    brand: 'Make-Up by Mario',
+    price: '34.00',
+    stock: 10,
+    imageUrl: '/products/bronzers/bronzermario.webp',
+    categories: ['bronzers'],
+  },
+  {
+    name: 'Bronzer Warm Wishes',
+    slug: 'rare-beauty-bronzer-warm-wishes',
     brand: 'Rare Beauty',
-    description:
-      'Textura cremosa que se funde con la piel para un efecto bronceado natural.',
-    price: '38700.00',
-    stock: 12,
+    price: '28.00',
+    stock: 10,
+    imageUrl: '/products/bronzers/bronzerRB2.webp',
     categories: ['bronzers'],
   },
   {
-    name: 'Paleta de contorno e iluminación',
-    slug: 'paleta-contorno-iluminacion',
-    brand: 'Revolution',
-    description:
-      'Seis tonos para esculpir, dar calidez e iluminar el rostro en una sola paleta.',
-    price: '19900.00',
-    stock: 22,
-    categories: ['bronzers', 'correctores'],
-  },
-  {
-    name: 'Stick de contorno',
-    slug: 'stick-de-contorno',
-    brand: 'Fenty Beauty',
-    description:
-      'Contorno en barra de tono neutro con acabado mate, ideal para definir pómulos y mandíbula.',
-    price: '42000.00',
-    stock: 0,
+    name: 'Bronzer Stick Good Energy',
+    slug: 'rare-beauty-bronzer-stick-good-energy',
+    brand: 'Rare Beauty',
+    price: '28.00',
+    stock: 10,
+    imageUrl: '/products/bronzers/bronzerRB.webp',
     categories: ['bronzers'],
   },
-
   // Correctores
   {
-    name: 'Corrector de ojeras alta cobertura',
-    slug: 'corrector-ojeras-alta-cobertura',
-    brand: 'Maybelline',
-    description:
-      'Corrector líquido con aplicador esponja que cubre ojeras e imperfecciones sin marcar líneas.',
-    price: '14200.00',
-    stock: 55,
+    name: 'Corrector Beautiful Skin',
+    slug: 'charlotte-tilbury-corrector-beautiful-skin',
+    brand: 'Charlotte Tilbury',
+    price: '35.00',
+    stock: 10,
+    imageUrl: '/products/correctores/correctorCT.webp',
     categories: ['correctores'],
   },
   {
-    name: 'Corrector de color verde',
-    slug: 'corrector-de-color-verde',
-    brand: 'NYX Professional Makeup',
-    description: 'Neutraliza rojeces y granitos antes de aplicar la base.',
-    price: '8900.00',
-    stock: 30,
+    name: 'Corrector Backstage',
+    slug: 'dior-beauty-corrector-backstage',
+    brand: 'Dior Beauty',
+    price: '32.00',
+    stock: 10,
+    imageUrl: '/products/correctores/correctordior.webp',
     categories: ['correctores'],
   },
   {
-    name: 'Corrector cremoso hidratante',
-    slug: 'corrector-cremoso-hidratante',
-    brand: 'e.l.f. Cosmetics',
-    description:
-      'Fórmula cremosa con hidratación prolongada y acabado natural.',
-    price: '11500.00',
-    stock: 35,
+    name: 'Corrector Forever Skin',
+    slug: 'dior-beauty-corrector-forever-skin',
+    brand: 'Dior Beauty',
+    price: '40.00',
+    stock: 10,
+    imageUrl: '/products/correctores/correctordior2.webp',
     categories: ['correctores'],
   },
   {
-    name: 'Paleta correctora de 5 tonos',
-    slug: 'paleta-correctora-5-tonos',
-    brand: 'Catrice',
-    description:
-      'Tonos correctores y neutros para corregir el color y matizar imperfecciones.',
-    price: '13400.00',
-    stock: 8,
+    name: 'Corrector SurrealSkin',
+    slug: 'make-up-by-mario-corrector-surrealskin',
+    brand: 'Make-Up by Mario',
+    price: '29.00',
+    stock: 10,
+    imageUrl: '/products/correctores/correctormario.webp',
+    categories: ['correctores'],
+    isNew: true,
+  },
+  {
+    name: 'Corrector Liquid Touch',
+    slug: 'rare-beauty-corrector-liquid-touch',
+    brand: 'Rare Beauty',
+    price: '24.00',
+    stock: 10,
+    imageUrl: '/products/correctores/correctorRB.webp',
     categories: ['correctores'],
   },
-
   // Rubores
   {
-    name: 'Rubor líquido rosa',
-    slug: 'rubor-liquido-rosa',
-    brand: 'Rare Beauty',
-    description:
-      'Rubor líquido de alta pigmentación: una gota alcanza para un color natural y luminoso.',
-    price: '36500.00',
-    stock: 15,
-    categories: ['rubores'],
-  },
-  {
-    name: 'Rubor compacto durazno',
-    slug: 'rubor-compacto-durazno',
-    brand: 'Essence',
-    description:
-      'Rubor en polvo de tono durazno con acabado satinado, fácil de construir.',
-    price: '7800.00',
-    stock: 45,
-    categories: ['rubores'],
-  },
-  {
-    name: 'Rubor en crema multiuso',
-    slug: 'rubor-en-crema-multiuso',
-    brand: 'Milani',
-    description:
-      'Rubor en crema para mejillas y labios. Se aplica con los dedos y deja un acabado jugoso.',
-    price: '16700.00',
-    stock: 20,
-    categories: ['rubores'],
-  },
-  {
-    name: 'Dúo de rubor y bronzer',
-    slug: 'duo-rubor-bronzer',
-    brand: 'Physicians Formula',
-    description:
-      'Dos tonos complementarios en un compacto: rubor rosado y bronzer cálido.',
-    price: '22800.00',
+    name: 'Rubor Matte Beauty',
+    slug: 'charlotte-tilbury-rubor-matte-beauty',
+    brand: 'Charlotte Tilbury',
+    price: '42.00',
     stock: 10,
-    categories: ['rubores', 'bronzers'],
+    imageUrl: '/products/rubores/ruborCT.webp',
+    categories: ['rubores'],
+    isNew: true,
   },
-
+  {
+    name: 'Rubor Rosy Glow',
+    slug: 'dior-beauty-rubor-rosy-glow',
+    brand: 'Dior Beauty',
+    price: '40.00',
+    stock: 10,
+    imageUrl: '/products/rubores/rubordior.webp',
+    categories: ['rubores'],
+  },
+  {
+    name: 'Rubor Soft Pop Powder',
+    slug: 'make-up-by-mario-rubor-soft-pop-powder',
+    brand: 'Make-Up by Mario',
+    price: '30.00',
+    stock: 10,
+    imageUrl: '/products/rubores/rubormario2.webp',
+    categories: ['rubores'],
+  },
+  {
+    name: 'Rubor Soft Pop Plumping',
+    slug: 'make-up-by-mario-rubor-soft-pop-plumping',
+    brand: 'Make-Up by Mario',
+    price: '30.00',
+    stock: 10,
+    imageUrl: '/products/rubores/rubormario3.webp',
+    categories: ['rubores'],
+  },
+  {
+    name: 'Rubor Soft Pop Stick',
+    slug: 'make-up-by-mario-rubor-soft-pop-stick',
+    brand: 'Make-Up by Mario',
+    price: '32.00',
+    stock: 10,
+    imageUrl: '/products/rubores/rubormario.webp',
+    categories: ['rubores'],
+  },
+  {
+    name: 'Rubor Líquido Soft Pinch',
+    slug: 'rare-beauty-rubor-liquido-soft-pinch',
+    brand: 'Rare Beauty',
+    price: '25.00',
+    stock: 10,
+    imageUrl: '/products/rubores/ruborRB.webp',
+    categories: ['rubores'],
+  },
+  {
+    name: 'Rubor Melting Blush',
+    slug: 'rare-beauty-rubor-melting-blush',
+    brand: 'Rare Beauty',
+    price: '24.00',
+    stock: 10,
+    imageUrl: '/products/rubores/ruborRB2.webp',
+    categories: ['rubores'],
+  },
   // Sombras
   {
-    name: 'Paleta de sombras nude',
-    slug: 'paleta-sombras-nude',
-    brand: 'Revolution',
-    description:
-      'Dieciocho tonos neutros entre mates y satinados para looks de día y de noche.',
-    price: '21900.00',
-    stock: 28,
+    name: 'Paleta Luxury Palette',
+    slug: 'charlotte-tilbury-paleta-luxury-palette',
+    brand: 'Charlotte Tilbury',
+    price: '55.00',
+    stock: 10,
+    imageUrl: '/products/sombras/sombrasCT.webp',
     categories: ['sombras'],
   },
   {
-    name: 'Sombra líquida glitter',
-    slug: 'sombra-liquida-glitter',
-    brand: 'NYX Professional Makeup',
-    description: 'Sombra líquida con brillo de larga duración y secado rápido.',
-    price: '10900.00',
-    stock: 33,
+    name: 'Paleta 5 Couleurs',
+    slug: 'dior-beauty-paleta-5-couleurs',
+    brand: 'Dior Beauty',
+    price: '65.00',
+    stock: 10,
+    imageUrl: '/products/sombras/sombrasdior.webp',
     categories: ['sombras'],
   },
   {
-    name: 'Paleta de sombras cálidas',
-    slug: 'paleta-sombras-calidas',
-    brand: 'Morphe',
-    description:
-      'Paleta de 35 tonos cálidos con alta pigmentación, del naranja al bordó.',
-    price: '45900.00',
-    stock: 6,
+    name: 'Sombra Master Mattes',
+    slug: 'make-up-by-mario-sombra-master-mattes',
+    brand: 'Make-Up by Mario',
+    price: '59.00',
+    stock: 10,
+    imageUrl: '/products/sombras/sombrasmario.webp',
     categories: ['sombras'],
   },
   {
-    name: 'Sombra en barra',
-    slug: 'sombra-en-barra',
-    brand: 'Catrice',
-    description:
-      'Sombra en stick cremosa, resistente al agua, que se aplica directo sobre el párpado.',
-    price: '9200.00',
-    stock: 40,
+    name: 'Sombras Major Dimension III',
+    slug: 'patrick-ta-sombras-major-dimension-iii',
+    brand: 'Patrick Ta',
+    price: '70.00',
+    stock: 10,
+    imageUrl: '/products/sombras/sombrasPT.webp',
+    categories: ['sombras'],
+    isNew: true,
+  },
+  {
+    name: 'Sombras Major Dimension II',
+    slug: 'patrick-ta-sombras-major-dimension-ii',
+    brand: 'Patrick Ta',
+    price: '70.00',
+    stock: 10,
+    imageUrl: '/products/sombras/sombrasPT2.webp',
     categories: ['sombras'],
   },
 ];
@@ -256,14 +370,19 @@ async function main() {
     (await prisma.category.findMany()).map((c) => [c.slug, c.id]),
   );
 
-  for (const { categories: categorySlugs, ...product } of products) {
+  for (const { categories: categorySlugs, isNew, ...fields } of products) {
     const links = categorySlugs.map((slug) => {
       const categoryId = categoryIdBySlug.get(slug);
       if (categoryId === undefined) {
-        throw new Error(`Categoría inexistente "${slug}" en ${product.slug}`);
+        throw new Error(`Categoría inexistente "${slug}" en ${fields.slug}`);
       }
       return { categoryId };
     });
+    const product = {
+      ...fields,
+      isActive: true,
+      createdAt: isNew ? NEW_PRODUCT_DATE : PRODUCT_DATE,
+    };
 
     await prisma.product.upsert({
       where: { slug: product.slug },
@@ -278,8 +397,16 @@ async function main() {
     });
   }
 
+  const { count: deactivated } = await prisma.product.updateMany({
+    where: { slug: { in: legacyProductSlugs }, isActive: true },
+    data: { isActive: false },
+  });
+
   console.log(
-    `Seed completo: ${categories.length} categorías, ${products.length} productos.`,
+    `Seed completo: ${categories.length} categorías, ${products.length} productos` +
+      (deactivated > 0
+        ? ` (${deactivated} productos de ejemplo anteriores desactivados).`
+        : '.'),
   );
 
   if (admin) {

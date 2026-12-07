@@ -1,0 +1,8 @@
+.contenedorProductos {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-20);
+  margin: var(--sp-10) 0 var(--sp-15) 0;
+}

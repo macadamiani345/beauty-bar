@@ -1,0 +1,22 @@
+.agregarProductoCarrito {
+  color: var(--color-texto-general);
+  padding: 0.7em 1em;
+  background-color: var(--color-fondo-seccion);
+  border: none;
+  border-radius: 5px;
+  font-size: var(--fs-sm);
+  font-family: inherit;
+  display: block;
+  margin: var(--sp-10) auto 0 auto;
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

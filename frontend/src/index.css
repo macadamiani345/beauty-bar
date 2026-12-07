@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Pinyon+Script&display=swap');
+
+:root {
+  --color-fondo-pagina: #fffdec;
+  --color-fondo-seccion: #f7ced7;
+  --color-hover: #ff9999;
+  --color-texto-precio: #222;
+  --color-texto-nombre: #555;
+  --color-texto-general: #333;
+  --color-borde-input: #ccc;
+  --color-borde-cajas: #eee;
+  --color-texto-negro: #000000;
+
+  /*
+   * Escala de tamaños de letra fluida: cada tamaño crece de forma continua
+   * desde su mínimo (pantalla de 360 px) hasta su máximo (1280 px o más),
+   * sin saltos. Los máximos son los tamaños del diseño original.
+   */
+  --fs-xs: clamp(11px, 10.61px + 0.109vw, 12px); /* letra chica, avisos */
+  --fs-sm: clamp(12px, 11.22px + 0.217vw, 14px); /* precios, botones */
+  --fs-base: clamp(13px, 11.83px + 0.326vw, 16px); /* texto común */
+  --fs-md: clamp(14px, 12.43px + 0.435vw, 18px); /* marcas, menú, párrafos */
+  --fs-lg: clamp(16px, 13.65px + 0.652vw, 22px); /* subtítulos */
+  --fs-xl: clamp(18px, 14.87px + 0.87vw, 26px); /* títulos de sección */
+  --fs-2xl: clamp(20px, 16.09px + 1.087vw, 30px); /* logo, títulos grandes */
+
+  /* Los campos de texto quedan en 16 px: con menos, el iPhone hace zoom al tocarlos. */
+  --fs-input: 16px;
+
+  /*
+   * Escala de separaciones fluida (rellenos, márgenes y espacios entre cajas).
+   * --sp-20 vale 20 px en computadora y baja de a poco hasta ~60% en un
+   * celular de 360 px.
+   */
+  --sp-5: clamp(4px, 3.61px + 0.109vw, 5px);
+  --sp-8: clamp(5px, 3.83px + 0.326vw, 8px);
+  --sp-10: clamp(6px, 4.43px + 0.435vw, 10px);
+  --sp-12: clamp(7px, 5.04px + 0.543vw, 12px);
+  --sp-15: clamp(9px, 6.65px + 0.652vw, 15px);
+  --sp-20: clamp(12px, 8.87px + 0.87vw, 20px);
+  --sp-25: clamp(15px, 11.09px + 1.087vw, 25px);
+  --sp-30: clamp(18px, 13.3px + 1.304vw, 30px);
+  --sp-40: clamp(24px, 17.74px + 1.739vw, 40px);
+  --sp-50: clamp(30px, 22.17px + 2.174vw, 50px);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Crimson Text', serif;
+}
+
+.fuenteLogo h1 {
+  font-family: 'Pinyon Script', serif;
+  font-style: normal;
+}
+
+.tituloPagina {
+  font-size: var(--fs-2xl);
+  padding: var(--sp-15);
+  text-align: center;
+  background-color: var(--color-fondo-seccion);
+  margin: var(--sp-20);
+}
+
+/* Mensajes de carga, error y "sin resultados". */
+.estado {
+  text-align: center;
+  margin: var(--sp-50) 0;
+  font-size: var(--fs-md);
+  color: var(--color-texto-general);
+}
+
+.estado button {
+  margin-top: var(--sp-10);
+  padding: 0.6em 1.2em;
+  border: none;
+  border-radius: 5px;
+  background-color: var(--color-fondo-seccion);
+  color: var(--color-texto-general);
+  font: inherit;
+  cursor: pointer;
+}
+
+@keyframes fadeInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.aparecerDerecha {
+  animation: fadeInRight 1s ease-in-out;
+}
+
+.aparecerIzquierda {
+  animation: fadeInLeft 1s ease-in-out;
+}

@@ -1,0 +1,66 @@
+import { Route, Routes } from 'react-router';
+import Header from './components/Header/Header.tsx';
+import Footer from './components/Footer/Footer.tsx';
+import Carrusel from './components/Carrusel/Carrusel.tsx';
+import Extras from './components/Extras/Extras.tsx';
+import ItemListContainer from './components/ItemListContainer/ItemListContainer.tsx';
+import ItemDetailContainer from './components/ItemDetailContainer/ItemDetailContainer.tsx';
+import Conoce from './components/Conoce/Conoce.tsx';
+import Tienda from './components/Tienda/Tienda.tsx';
+import Tutoriales from './components/Tutoriales/Tutoriales.tsx';
+import Carrito from './components/Carrito/Carrito.tsx';
+
+function App() {
+  return (
+    <>
+      <Header />
+
+      <main>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <Carrusel />
+                <ItemListContainer greeting="Productos Nuevos" limit={5} />
+                <Extras />
+              </>
+            }
+          />
+
+          <Route
+            path="/productos"
+            element={<ItemListContainer catalogo showCategoryFilter />}
+          />
+          <Route
+            path="/categoria/:categoryId"
+            element={<ItemListContainer catalogo showCategoryFilter />}
+          />
+          <Route path="/detalle/:itemId" element={<ItemDetailContainer />} />
+          <Route path="/conoce" element={<Conoce />} />
+          <Route path="/tienda" element={<Tienda />} />
+          <Route path="/tutoriales" element={<Tutoriales />} />
+
+          <Route
+            path="/carrito"
+            element={
+              <>
+                <Carrito />
+                <ItemListContainer greeting="Productos Nuevos" limit={5} />
+              </>
+            }
+          />
+
+          <Route
+            path="*"
+            element={<p className="estado">404 - Página no encontrada</p>}
+          />
+        </Routes>
+      </main>
+
+      <Footer />
+    </>
+  );
+}
+
+export default App;

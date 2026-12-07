@@ -1,0 +1,97 @@
+.primeraYTerceraTabla {
+  background-color: var(--color-fondo-seccion);
+  padding: var(--sp-20);
+  margin: var(--sp-30) auto;
+  width: 90%;
+  display: flex;
+  justify-content: center;
+
+  .fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-20);
+
+    .columnaTexto {
+      padding: var(--sp-20);
+      flex: 2;
+
+      h2 {
+        font-size: var(--fs-xl);
+      }
+
+      p {
+        font-size: var(--fs-md);
+      }
+    }
+
+    .columnaImagen {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+    }
+  }
+}
+
+.segundaTabla {
+  margin: 0 auto;
+  width: 80%;
+
+  div {
+    margin: var(--sp-30);
+
+    p {
+      font-size: var(--fs-md);
+
+      span {
+        color: var(--color-fondo-seccion);
+        font-size: var(--fs-xl);
+        font-weight: bold;
+        margin-right: var(--sp-10);
+      }
+    }
+  }
+}
+
+.soloCentrar {
+  text-align: center;
+
+  p {
+    padding: var(--sp-5);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aparecerAbajo {
+  animation: fadeIn 1s ease-in-out;
+}
+@media (max-width: 768px) {
+  .primeraYTerceraTabla .fila {
+    flex-direction: column;
+  }
+
+  .segundaTabla {
+    width: 95%;
+
+    div {
+      margin: var(--sp-20) var(--sp-10);
+    }
+  }
+}
