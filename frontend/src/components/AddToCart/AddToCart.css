@@ -1,0 +1,26 @@
+.add-to-cart {
+  margin: 1.25rem 0;
+}
+
+.add-to-cart__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.add-to-cart__button {
+  padding: 0.6rem 1.5rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-to-cart__note {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}

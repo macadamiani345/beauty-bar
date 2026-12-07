@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { Product } from '../../api/products.ts';
 import { formatPrice } from '../../utils/formatPrice.ts';
+import AddToCart from '../AddToCart/AddToCart.tsx';
 import './ProductDetail.css';
 
 interface ProductDetailProps {
@@ -34,6 +35,8 @@ function ProductDetail({ product }: ProductDetailProps) {
             ? `${product.stock} ${product.stock === 1 ? 'unidad disponible' : 'unidades disponibles'}`
             : 'Sin stock'}
         </p>
+
+        <AddToCart product={product} />
 
         {product.description && (
           <p className="product-detail__description">{product.description}</p>
