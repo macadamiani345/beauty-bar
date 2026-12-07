@@ -10,6 +10,7 @@ import Tienda from './components/Tienda/Tienda.tsx';
 import Tutoriales from './components/Tutoriales/Tutoriales.tsx';
 import Carrito from './components/Carrito/Carrito.tsx';
 import Checkout from './components/Checkout/Checkout.tsx';
+import NoEncontrado from './components/NoEncontrado/NoEncontrado.tsx';
 import PagoResultado from './components/PagoResultado/PagoResultado.tsx';
 import Login from './components/Login/Login.tsx';
 import Registro from './components/Registro/Registro.tsx';
@@ -70,10 +71,7 @@ function App() {
             }
           />
 
-          <Route
-            path="*"
-            element={<p className="estado">404 - Página no encontrada</p>}
-          />
+          <Route path="*" element={<NoEncontrado />} />
         </Routes>
       </main>
 

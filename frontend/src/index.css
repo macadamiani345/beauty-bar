@@ -16,7 +16,7 @@
    * desde su mínimo (pantalla de 360 px) hasta su máximo (1280 px o más),
    * sin saltos. Los máximos son los tamaños del diseño original.
    */
-  --fs-xs: clamp(11px, 10.61px + 0.109vw, 12px); /* letra chica, avisos */
+  --fs-xs: 12px; /* letra chica, avisos */
   --fs-sm: clamp(12px, 11.22px + 0.217vw, 14px); /* precios, botones */
   --fs-base: clamp(13px, 11.83px + 0.326vw, 16px); /* texto común */
   --fs-md: clamp(14px, 12.43px + 0.435vw, 18px); /* marcas, menú, párrafos */
@@ -125,4 +125,53 @@ main {
 
 .aparecerIzquierda {
   animation: fadeInLeft 1s ease-in-out;
+}
+
+/*
+ * Celular: áreas táctiles cómodas para el dedo. Las pautas de accesibilidad
+ * (WCAG 2.5.8) piden al menos 24 px; Apple y Google recomiendan 44-48 px.
+ * Se agranda el área que se puede tocar sin cambiar cómo se ve el elemento.
+ */
+@media (max-width: 767px) {
+  /* Íconos del header: mismo tamaño que el botón del menú. */
+  .cart-widget,
+  .cuenta-widget {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .fuenteLogo a {
+    display: inline-block;
+    padding: 6px 0;
+  }
+
+  .formSuscripcion button[type='submit'],
+  .formSuscripcion input[type='email'] {
+    min-height: 40px;
+  }
+
+  .pagination__button,
+  .btn-vaciar,
+  .agregarProductoCarrito {
+    min-height: 36px;
+  }
+
+  .btn-count {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  /* Links de texto sueltos: más alto para tocarlos, igual de aspecto. */
+  .nombre-prod,
+  .pedido-nombre,
+  .checkout-editar,
+  .back-link,
+  .container-detalle .btn-volver {
+    display: inline-block;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
 }

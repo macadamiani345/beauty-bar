@@ -1,0 +1,65 @@
+.no-encontrado {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-12);
+  max-width: 560px;
+  margin: var(--sp-50) auto;
+  padding: 0 var(--sp-15);
+  text-align: center;
+
+  h2 {
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    color: var(--color-texto-general);
+  }
+
+  p {
+    font-size: var(--fs-base);
+    color: var(--color-texto-nombre);
+  }
+}
+
+/* Más específico que ".no-encontrado p" para usar su propio tamaño y color. */
+.no-encontrado .no-encontrado__codigo {
+  font-family: 'Pinyon Script', serif;
+  font-size: clamp(64px, 50px + 4vw, 110px);
+  line-height: 1;
+  color: var(--color-hover);
+}
+
+.no-encontrado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-10);
+  margin-top: var(--sp-10);
+
+  a {
+    padding: 0.75em 1.3em;
+    border-radius: 4px;
+    font-size: var(--fs-base);
+    text-decoration: none;
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+
+  .btn-confirmar {
+    background: var(--color-texto-general);
+    color: #ffffff;
+
+    &:hover {
+      background: var(--color-texto-negro);
+    }
+  }
+
+  .btn-secundario {
+    border: 1px solid var(--color-texto-general);
+    color: var(--color-texto-general);
+
+    &:hover {
+      background: var(--color-texto-general);
+      color: #ffffff;
+    }
+  }
+}
