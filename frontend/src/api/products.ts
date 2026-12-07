@@ -41,3 +41,7 @@ export function getProducts(
 ): Promise<PaginatedProducts> {
   return apiGet<PaginatedProducts>('/products', { ...filters }, signal);
 }
+
+export function getProduct(id: string, signal?: AbortSignal): Promise<Product> {
+  return apiGet<Product>(`/products/${encodeURIComponent(id)}`, undefined, signal);
+}
