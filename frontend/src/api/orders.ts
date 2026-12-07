@@ -53,3 +53,32 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   DELIVERED: 'Entregado',
   CANCELLED: 'Cancelado',
 };
+
+/** Último pedido creado en esta pestaña, para la página de resultado del pago. */
+export interface LastOrder {
+  id: string;
+  total: number;
+}
+
+const LAST_ORDER_KEY = 'beautybar:ultimo-pedido';
+
+export function saveLastOrder(order: LastOrder): void {
+  try {
+    sessionStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order));
+  } catch {
+    // Sin sessionStorage la página de resultado usa solo los datos de la URL.
+  }
+}
+
+export function loadLastOrder(): LastOrder | null {
+  try {
+    const value = JSON.parse(
+      sessionStorage.getItem(LAST_ORDER_KEY) ?? 'null',
+    ) as Partial<LastOrder> | null;
+    return typeof value?.id === 'string' && typeof value.total === 'number'
+      ? { id: value.id, total: value.total }
+      : null;
+  } catch {
+    return null;
+  }
+}

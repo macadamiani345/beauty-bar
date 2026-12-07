@@ -6,6 +6,10 @@ export function errorMessage(error: unknown): string {
     if (error.status === 0) {
       return 'No hay conexión con el servidor. Probá de nuevo en un momento.';
     }
+    // 503: el backend explica qué pasó (por ejemplo, que no se pudo iniciar el pago).
+    if (error.status === 503 && error.message) {
+      return error.message;
+    }
     if (error.status >= 500) {
       return 'Hubo un problema en el servidor. Probá de nuevo en un momento.';
     }

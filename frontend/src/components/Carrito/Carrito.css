@@ -104,6 +104,27 @@
   color: var(--color-texto-general);
 }
 
+/* Botón del carrito original. */
+.btn-comprar {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin-bottom: var(--sp-15);
+  padding: 0.8em;
+  border-radius: 8px;
+  background: var(--color-fondo-seccion);
+  color: var(--color-texto-general);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: filter 0.3s;
+
+  &:hover {
+    filter: brightness(0.9);
+  }
+}
+
 .totalCompraCarrito .aclaracion {
   font-size: var(--fs-sm);
   font-weight: 400;

@@ -14,6 +14,8 @@ export interface CartContextValue {
   disminuirCantidad: (id: string) => void;
   /** Pide confirmación antes de vaciar. */
   vaciarCarrito: () => void;
+  /** Vacía sin preguntar: se usa cuando el pedido ya se pagó. */
+  limpiarCarrito: () => void;
 }
 
 export const CartContext = createContext<CartContextValue | null>(null);

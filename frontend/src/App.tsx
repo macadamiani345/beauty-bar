@@ -9,6 +9,7 @@ import Conoce from './components/Conoce/Conoce.tsx';
 import Tienda from './components/Tienda/Tienda.tsx';
 import Tutoriales from './components/Tutoriales/Tutoriales.tsx';
 import Carrito from './components/Carrito/Carrito.tsx';
+import Checkout from './components/Checkout/Checkout.tsx';
 import Login from './components/Login/Login.tsx';
 import Registro from './components/Registro/Registro.tsx';
 import Perfil from './components/Perfil/Perfil.tsx';
@@ -55,6 +56,7 @@ function App() {
             }
           />
 
+          <Route path="/checkout" element={<Checkout />} />
           <Route path="/ingresar" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
           <Route
