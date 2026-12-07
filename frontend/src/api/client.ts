@@ -41,10 +41,21 @@ export async function apiGet<T>(
   params?: QueryParams,
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(buildUrl(path, params), {
-    headers: { Accept: 'application/json' },
-    signal,
-  });
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, params), {
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+  } catch (error) {
+    // Una consulta cancelada (por ejemplo, al cambiar de página) no es un error.
+    if (signal?.aborted) {
+      throw error;
+    }
+    // Sin respuesta del servidor (caído o sin conexión): status 0 y un mensaje
+    // en español en lugar del "Failed to fetch" del navegador.
+    throw new ApiError(0, 'no hay conexión con el servidor');
+  }
   if (!response.ok) {
     throw await toApiError(response);
   }
