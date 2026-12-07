@@ -1,0 +1,50 @@
+.perfil {
+  max-width: 900px;
+  margin: var(--sp-20) auto var(--sp-40);
+  padding: 0 var(--sp-15);
+
+  .tituloPagina {
+    margin: 0 0 var(--sp-20);
+  }
+}
+
+.perfil-datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-15);
+  padding: var(--sp-20);
+  border-radius: 8px;
+  background-color: var(--color-fondo-pagina);
+}
+
+.perfil-nombre {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--color-texto-general);
+}
+
+.perfil-email {
+  font-size: var(--fs-base);
+  color: var(--color-texto-nombre);
+}
+
+.btn-cerrar-sesion {
+  padding: 0.7em 1.1em;
+  border: 1px solid var(--color-texto-general);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-texto-general);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    color 0.3s;
+
+  &:hover {
+    background: var(--color-texto-general);
+    color: #ffffff;
+  }
+}

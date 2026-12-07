@@ -1,0 +1,160 @@
+.mis-pedidos {
+  margin-top: var(--sp-30);
+
+  h3 {
+    font-size: var(--fs-xl);
+    font-weight: 400;
+    margin-bottom: var(--sp-15);
+    color: var(--color-texto-general);
+  }
+
+  .estado {
+    margin: var(--sp-30) 0;
+  }
+
+  .btn-volver {
+    display: inline-block;
+    margin-top: var(--sp-10);
+    color: var(--color-texto-general);
+  }
+}
+
+.pedido {
+  margin-bottom: var(--sp-15);
+  padding: var(--sp-15) var(--sp-20);
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.pedido-encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-10);
+  padding-bottom: var(--sp-10);
+  border-bottom: 1px solid var(--color-borde-cajas);
+}
+
+.pedido-fecha {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--color-texto-general);
+}
+
+.pedido-numero {
+  font-size: var(--fs-sm);
+  color: var(--color-texto-nombre);
+}
+
+/* Etiqueta de estado: cada estado con su color. */
+.pedido-estado {
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pedido-estado--pending {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+.pedido-estado--paid {
+  background: #e3f4e4;
+  color: #1e6b2a;
+}
+
+.pedido-estado--shipped {
+  background: #e2eefc;
+  color: #1d4f8c;
+}
+
+.pedido-estado--delivered {
+  background: var(--color-fondo-seccion);
+  color: var(--color-texto-general);
+}
+
+.pedido-estado--cancelled {
+  background: #f1f1f1;
+  color: #6b6b6b;
+}
+
+.pedido-items {
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 56px 1fr auto auto;
+    align-items: center;
+    gap: var(--sp-15);
+    padding: var(--sp-10) 0;
+    border-bottom: 1px solid var(--color-borde-cajas);
+    font-size: var(--fs-sm);
+    color: var(--color-texto-nombre);
+  }
+
+  img,
+  .pedido-sin-imagen {
+    display: block;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 4px;
+    background: var(--color-fondo-pagina);
+  }
+}
+
+.pedido-nombre {
+  color: var(--color-texto-general);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.pedido-subtotal {
+  font-weight: 600;
+  color: var(--color-texto-precio);
+}
+
+.pedido-total {
+  margin-top: var(--sp-10);
+  text-align: right;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--color-texto-general);
+}
+
+/* Celular: cantidad y subtotal debajo del nombre. */
+@media (max-width: 540px) {
+  .pedido-items li {
+    grid-template-columns: 48px 1fr auto;
+    grid-template-areas:
+      'imagen nombre nombre'
+      'imagen cantidad subtotal';
+    row-gap: 4px;
+
+    img,
+    .pedido-sin-imagen {
+      grid-area: imagen;
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  .pedido-nombre {
+    grid-area: nombre;
+  }
+
+  .pedido-cantidad {
+    grid-area: cantidad;
+  }
+
+  .pedido-subtotal {
+    grid-area: subtotal;
+  }
+}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import CartWidget from '../CartWidget/CartWidget.tsx';
+import CuentaWidget from '../CuentaWidget/CuentaWidget.tsx';
 import './Header.css';
 
 const enlaces = [
@@ -82,6 +83,7 @@ function Header() {
               </svg>
             </button>
           </form>
+          <CuentaWidget />
           <CartWidget />
           <button
             type="button"

@@ -54,6 +54,17 @@ body {
   font-family: 'Crimson Text', serif;
 }
 
+/* En páginas cortas el footer queda pegado al fondo de la pantalla. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
 .fuenteLogo h1 {
   font-family: 'Pinyon Script', serif;
   font-style: normal;

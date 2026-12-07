@@ -13,6 +13,16 @@ export class ApiError extends Error {
 
 type QueryParams = Record<string, string | number | undefined>;
 
+export interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  params?: QueryParams;
+  /** Se envía como JSON. */
+  body?: unknown;
+  /** Access token: se manda en el header Authorization. */
+  token?: string | null;
+  signal?: AbortSignal;
+}
+
 function buildUrl(path: string, params?: QueryParams): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params ?? {})) {
@@ -36,15 +46,24 @@ async function toApiError(response: Response): Promise<ApiError> {
   }
 }
 
-export async function apiGet<T>(
+export async function apiRequest<T>(
   path: string,
-  params?: QueryParams,
-  signal?: AbortSignal,
+  { method = 'GET', params, body, token, signal }: RequestOptions = {},
 ): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   let response: Response;
   try {
     response = await fetch(buildUrl(path, params), {
-      headers: { Accept: 'application/json' },
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
       signal,
     });
   } catch (error) {
@@ -60,4 +79,12 @@ export async function apiGet<T>(
     throw await toApiError(response);
   }
   return (await response.json()) as T;
+}
+
+export function apiGet<T>(
+  path: string,
+  params?: QueryParams,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(path, { params, signal });
 }

@@ -1,0 +1,22 @@
+.cuenta-widget {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: end;
+  color: var(--color-texto-negro);
+  text-decoration: none;
+  font-size: var(--fs-sm);
+  transition: color 0.3s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-hover);
+  }
+}
+
+/* En celular solo el ícono, para no apretar el header. */
+@media (max-width: 640px) {
+  .cuenta-widget__nombre {
+    display: none;
+  }
+}

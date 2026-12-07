@@ -9,6 +9,10 @@ import Conoce from './components/Conoce/Conoce.tsx';
 import Tienda from './components/Tienda/Tienda.tsx';
 import Tutoriales from './components/Tutoriales/Tutoriales.tsx';
 import Carrito from './components/Carrito/Carrito.tsx';
+import Login from './components/Login/Login.tsx';
+import Registro from './components/Registro/Registro.tsx';
+import Perfil from './components/Perfil/Perfil.tsx';
+import RequireAuth from './components/RequireAuth/RequireAuth.tsx';
 
 function App() {
   return (
@@ -48,6 +52,17 @@ function App() {
                 <Carrito />
                 <ItemListContainer greeting="Productos Nuevos" limit={5} />
               </>
+            }
+          />
+
+          <Route path="/ingresar" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
+          <Route
+            path="/perfil"
+            element={
+              <RequireAuth>
+                <Perfil />
+              </RequireAuth>
             }
           />
 

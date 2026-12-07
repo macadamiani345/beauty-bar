@@ -15,7 +15,7 @@ header {
 
     .contenedor {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto 1fr auto auto;
       align-items: center;
       gap: var(--sp-15);
       max-width: 1200px;
@@ -179,7 +179,7 @@ header {
     margin: 0;
 
     .contenedor {
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: 1fr auto auto auto;
       gap: var(--sp-12);
 
       .fuenteLogo h1 {
