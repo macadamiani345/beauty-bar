@@ -2,9 +2,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 30px;
-  margin: 40px auto;
-  padding: 25px;
+  gap: var(--sp-30);
+  margin: var(--sp-40) auto;
+  padding: var(--sp-25);
   max-width: 80%;
   border-radius: 12px;
   background-color: var(--color-fondo-pagina);
@@ -15,8 +15,8 @@
 }
 
 .resumenCompra .listadoProductosCarrito h2 {
-  font-size: 22px;
-  margin-bottom: 15px;
+  font-size: var(--fs-lg);
+  margin-bottom: var(--sp-15);
   font-weight: 600;
   color: var(--color-texto-general);
 }
@@ -32,20 +32,22 @@
   grid-template-columns: 2fr 1fr 1fr auto;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 15px;
-  margin-bottom: 10px;
-  gap: 15px;
+  padding: var(--sp-12) var(--sp-15);
+  margin-bottom: var(--sp-10);
+  gap: var(--sp-15);
   border: 1px solid var(--color-borde-cajas);
   border-radius: 8px;
   background: #fafafa;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   color: var(--color-texto-nombre);
 }
 
 .resumenCompra .listadoProductosCarrito li button {
   margin-left: 2px;
-  padding: 5px 10px;
-  font-size: 14px;
+  padding: 0.35em 0.75em;
+  min-width: 32px;
+  min-height: 32px;
+  font-size: var(--fs-sm);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -73,13 +75,13 @@
 }
 
 .btn-vaciar {
-  margin-top: 15px;
-  padding: 10px 15px;
+  margin-top: var(--sp-15);
+  padding: 0.7em 1.1em;
   border: none;
   border-radius: 6px;
   background: #ffefef;
   color: #a80000;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-family: inherit;
   cursor: pointer;
   transition: background 0.3s;
@@ -91,33 +93,33 @@
 
 .totalCompraCarrito {
   flex: 1;
-  padding: 20px;
+  padding: var(--sp-20);
   border-left: 1px solid var(--color-borde-cajas);
 }
 
 .totalCompraCarrito p {
-  font-size: 16px;
+  font-size: var(--fs-base);
   font-weight: 600;
-  margin-bottom: 20px;
+  margin-bottom: var(--sp-20);
   color: var(--color-texto-general);
 }
 
 .totalCompraCarrito .aclaracion {
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 400;
   color: var(--color-texto-nombre);
 }
 
 .carrito-vacio {
   text-align: center;
-  padding: 20px;
-  font-size: 18px;
+  padding: var(--sp-20);
+  font-size: var(--fs-md);
   color: var(--color-texto-general);
 }
 
 .carrito-vacio .btn-volver {
   display: inline-block;
-  margin-top: 10px;
+  margin-top: var(--sp-10);
   color: var(--color-texto-general);
   text-decoration: underline;
 }
@@ -125,7 +127,7 @@
 .controles-cantidad {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-10);
 }
 
 @media (max-width: 768px) {

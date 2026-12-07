@@ -1,7 +1,7 @@
 footer {
   background-color: var(--color-fondo-seccion);
-  margin-top: 10px;
-  padding: 20px 0;
+  margin-top: var(--sp-10);
+  padding: var(--sp-20) 0;
 
   .footerContenedor {
     max-width: 95%;
@@ -11,33 +11,33 @@ footer {
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: var(--sp-20);
 
       .footerCol {
         flex: 1;
         max-width: 33%;
-        padding: 5px;
+        padding: var(--sp-5);
 
         h2 {
-          font-size: 20px;
+          font-size: var(--fs-lg);
           font-weight: 600;
-          margin-bottom: 10px;
+          margin-bottom: var(--sp-10);
         }
 
         p {
-          font-size: 14px;
+          font-size: var(--fs-sm);
           color: var(--color-texto-general);
-          margin-bottom: 10px;
+          margin-bottom: var(--sp-10);
         }
       }
     }
   }
 
   .footerFinal {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--color-texto-general);
     text-align: left;
-    padding-top: 20px;
+    padding-top: var(--sp-20);
   }
 }
 

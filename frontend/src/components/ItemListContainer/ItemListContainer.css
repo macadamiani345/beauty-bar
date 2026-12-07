@@ -1,40 +1,40 @@
 .alineacionProductos {
   width: 90%;
   text-align: left;
-  margin: 20px auto;
+  margin: var(--sp-20) auto;
 }
 
 .alineacionProductos h2 {
-  font-size: 25px;
+  font-size: var(--fs-xl);
   font-weight: 400;
   text-align: center;
   background-color: var(--color-fondo-seccion);
-  padding: 10px;
+  padding: var(--sp-10);
   border-radius: 5px;
 }
 
 .volver-container {
   text-align: center;
-  margin: 10px 0;
+  margin: var(--sp-10) 0;
 }
 
 .category-filter-container {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 20px 0;
-  gap: 10px;
+  margin: var(--sp-20) 0;
+  gap: var(--sp-10);
 }
 
 .category-filter-container label {
-  font-size: 16px;
+  font-size: var(--fs-base);
   font-weight: 500;
   color: #333;
 }
 
 .category-select {
   padding: 10px 15px;
-  font-size: 15px;
+  font-size: var(--fs-input);
   font-family: inherit;
   border: 2px solid #ddd;
   border-radius: 8px;
@@ -58,10 +58,10 @@
 .back-link {
   text-decoration: none;
   color: #555;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   display: inline-block;
-  margin-bottom: 15px;
-  padding: 8px 12px;
+  margin-bottom: var(--sp-15);
+  padding: var(--sp-8) var(--sp-12);
   border-radius: 5px;
   transition: all 0.3s ease;
 }

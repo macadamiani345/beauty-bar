@@ -1,22 +1,40 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import CartWidget from '../CartWidget/CartWidget.tsx';
 import './Header.css';
 
+const enlaces = [
+  { to: '/productos', texto: 'Productos' },
+  { to: '/tienda', texto: 'Tienda' },
+  { to: '/tutoriales', texto: 'Tutoriales' },
+  { to: '/conoce', texto: 'Conoce Beauty Bar' },
+];
+
 function Header() {
   const [busqueda, setBusqueda] = useState('');
+  // En pantallas chicas el menú es desplegable; en computadora se ignora.
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const navigate = useNavigate();
+
+  const cerrarMenu = () => setMenuAbierto(false);
 
   function handleBuscar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const termino = busqueda.trim();
+    cerrarMenu();
     void navigate(
       termino ? `/productos?q=${encodeURIComponent(termino)}` : '/productos',
     );
   }
 
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Escape') {
+      cerrarMenu();
+    }
+  }
+
   return (
-    <header>
+    <header onKeyDown={handleKeyDown}>
       <section>
         <p>El secreto de la belleza es ser tú misma</p>
       </section>
@@ -24,7 +42,7 @@ function Header() {
       <section className="variosEncabezado">
         <div className="contenedor">
           <div className="fuenteLogo">
-            <Link to="/">
+            <Link to="/" onClick={cerrarMenu}>
               <h1>Beauty Bar</h1>
             </Link>
           </div>
@@ -38,31 +56,60 @@ function Header() {
               onChange={(event) => setBusqueda(event.target.value)}
             />
             <button type="submit" aria-label="Buscar">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-                <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+                <line
+                  x1="16.5"
+                  y1="16.5"
+                  x2="21"
+                  y2="21"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
           </form>
           <CartWidget />
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuAbierto}
+            aria-controls="menu-principal"
+            aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+            onClick={() => setMenuAbierto((abierto) => !abierto)}
+          >
+            <span className="menu-toggle__barras" aria-hidden="true" />
+          </button>
         </div>
       </section>
 
       <section>
-        <nav aria-label="Navegación principal">
+        <nav
+          id="menu-principal"
+          aria-label="Navegación principal"
+          className={menuAbierto ? 'abierto' : undefined}
+        >
           <ul>
-            <li>
-              <NavLink to="/productos">Productos</NavLink>
-            </li>
-            <li>
-              <NavLink to="/tienda">Tienda</NavLink>
-            </li>
-            <li>
-              <NavLink to="/tutoriales">Tutoriales</NavLink>
-            </li>
-            <li>
-              <NavLink to="/conoce">Conoce Beauty Bar</NavLink>
-            </li>
+            {enlaces.map(({ to, texto }) => (
+              <li key={to}>
+                <NavLink to={to} onClick={cerrarMenu}>
+                  {texto}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
       </section>

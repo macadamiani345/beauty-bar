@@ -2,18 +2,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  margin-top: 25px;
+  gap: var(--sp-15);
+  margin-top: var(--sp-25);
 }
 
 .pagination__button {
-  padding: 8px 16px;
+  padding: 0.6em 1.2em;
   border: none;
   border-radius: 5px;
   background-color: var(--color-fondo-seccion);
   color: var(--color-texto-general);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-sm);
   cursor: pointer;
   transition: background-color 0.3s;
 }
@@ -28,6 +28,6 @@
 }
 
 .pagination__status {
-  font-size: 15px;
+  font-size: var(--fs-sm);
   color: var(--color-texto-general);
 }

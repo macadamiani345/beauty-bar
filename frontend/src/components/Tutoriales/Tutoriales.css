@@ -1,40 +1,40 @@
-.contenedorTutoriales{
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    padding: 20px;
+.contenedorTutoriales {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-20);
+  padding: var(--sp-20);
 
-    .video{
-        text-align: center;
-        padding: 15px;
-    
-        iframe {
-            width: 100%;
-            aspect-ratio: 16/9;
-            border-radius: 5%;
-        }
-        
-        p {
-            text-align: left;
-            font-size: 16px;
-            color: var(--color-texto-general);
-        }
+  .video {
+    text-align: center;
+    padding: var(--sp-15);
+
+    iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: 5%;
     }
+
+    p {
+      text-align: left;
+      font-size: var(--fs-base);
+      color: var(--color-texto-general);
+    }
+  }
 }
 
 @keyframes fadeInFromTop {
-    from {
-        opacity: 0;
-        transform: translateY(-20px); 
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0); 
-    }
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .aparecerArriba {
-    animation: fadeInFromTop 1s ease-in-out; 
+  animation: fadeInFromTop 1s ease-in-out;
 }
 
 @media (max-width: 1024px) {

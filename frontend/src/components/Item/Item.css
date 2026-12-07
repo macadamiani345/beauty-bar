@@ -1,6 +1,12 @@
+/*
+ * Ancho entre 180 y 210 px: la cantidad de columnas se ajusta sola al ancho
+ * de la pantalla (5 en computadora, 4, 3 y 2 a medida que se achica) sin que
+ * las tarjetas cambien de tamaño de golpe.
+ */
 .item {
-  width: calc(100% / 5 - 20px);
-  padding: 10px;
+  flex: 1 1 180px;
+  max-width: 210px;
+  padding: var(--sp-10);
   background-color: #ffffff;
   border-radius: 8px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
@@ -26,13 +32,13 @@
   aspect-ratio: 1;
   background-color: var(--color-fondo-pagina);
   color: var(--color-texto-nombre);
-  font-size: 14px;
+  font-size: var(--fs-sm);
 }
 
 .item h3 {
-  font-size: 18px;
+  font-size: var(--fs-md);
   font-weight: 600;
-  margin: 5px 0;
+  margin: var(--sp-5) 0;
 }
 
 .item p {
@@ -40,7 +46,7 @@
 }
 
 .item .nombre {
-  font-size: 16px;
+  font-size: var(--fs-base);
   font-weight: 400;
   color: var(--color-texto-nombre);
 
@@ -51,19 +57,20 @@
 }
 
 .item .precio {
-  font-size: 14px;
+  font-size: var(--fs-sm);
   font-weight: 400;
   color: var(--color-texto-precio);
 }
 
-@media (max-width: 1024px) {
+/* Celulares: tarjetas más chicas para que entren 2 por fila. */
+@media (max-width: 480px) {
   .item {
-    width: calc(100% / 3 - 20px);
+    flex-basis: 140px;
   }
-}
 
-@media (max-width: 640px) {
-  .item {
-    width: calc(100% / 2 - 20px);
+  /* Botón a lo ancho de la tarjeta: más fácil de tocar con el dedo. */
+  .item .agregarProductoCarrito {
+    width: 100%;
+    padding: 0.6em 0.8em;
   }
 }

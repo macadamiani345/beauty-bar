@@ -8,8 +8,8 @@ function Extras() {
       <img
         src={gifTendencias}
         alt="GIF promocional de tendencias de maquillaje"
-        width="500"
-        height="250"
+        width="1115"
+        height="554"
         className="aparecerIzquierda"
       />
       <div className="contenedorTexto aparecerDerecha">
