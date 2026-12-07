@@ -69,7 +69,9 @@ export function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
         )
         .filter((item) => item.quantity > 0);
     case 'clear':
-      return [];
+      // Si ya está vacío se devuelve el mismo array: así no hay un render (ni
+      // efectos que dependan del carrito) por un cambio que no cambió nada.
+      return items.length === 0 ? items : [];
   }
 }
 
