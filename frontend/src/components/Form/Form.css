@@ -1,0 +1,35 @@
+.formSuscripcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  input[type='email'] {
+    padding: 10px;
+    width: 100%;
+    border: 1px solid var(--color-borde-input);
+    border-radius: 5px;
+    font-family: inherit;
+    transition: border-color 0.3s;
+
+    &:focus {
+      border-color: var(--color-hover);
+      outline: none;
+    }
+  }
+
+  button[type='submit'] {
+    padding: 10px 10px;
+    background-color: #ee99ac;
+    border: none;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+
+    &:hover,
+    &:focus {
+      background-color: #6b6b6b;
+    }
+  }
+}

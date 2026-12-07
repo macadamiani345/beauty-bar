@@ -2,31 +2,32 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 2rem;
+  gap: 15px;
+  margin-top: 25px;
 }
 
 .pagination__button {
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--accent);
-  font: inherit;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  background-color: var(--color-fondo-seccion);
+  color: var(--color-texto-general);
+  font-family: inherit;
+  font-size: 14px;
   cursor: pointer;
+  transition: background-color 0.3s;
 }
 
 .pagination__button:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--surface);
+  background-color: var(--color-hover);
 }
 
 .pagination__button:disabled {
-  border-color: var(--border);
-  color: var(--border);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .pagination__status {
-  font-size: 0.9rem;
+  font-size: 15px;
+  color: var(--color-texto-general);
 }

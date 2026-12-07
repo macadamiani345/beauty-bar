@@ -1,38 +1,71 @@
-import { Link, NavLink } from 'react-router';
-import { useCart } from '../../cart/useCart.ts';
-import CategoryNav from '../CategoryNav/CategoryNav.tsx';
+import { useState, type FormEvent } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router';
+import CartWidget from '../CartWidget/CartWidget.tsx';
 import './Header.css';
 
 function Header() {
-  const { totalQuantity } = useCart();
+  const [busqueda, setBusqueda] = useState('');
+  const navigate = useNavigate();
+
+  function handleBuscar(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const termino = busqueda.trim();
+    void navigate(
+      termino ? `/productos?q=${encodeURIComponent(termino)}` : '/productos',
+    );
+  }
 
   return (
-    <header className="header">
-      <div className="header__content">
-        <Link to="/" className="header__brand">
-          Beauty Bar
-        </Link>
-        <nav className="header__nav" aria-label="Navegación principal">
-          <NavLink to="/productos" className="header__link">
-            Productos
-          </NavLink>
-          <NavLink
-            to="/carrito"
-            className="header__link"
-            aria-label={`Carrito, ${totalQuantity} ${totalQuantity === 1 ? 'producto' : 'productos'}`}
-          >
-            Carrito
-            {totalQuantity > 0 && (
-              <span className="header__badge" aria-hidden="true">
-                {totalQuantity}
-              </span>
-            )}
-          </NavLink>
+    <header>
+      <section>
+        <p>El secreto de la belleza es ser tú misma</p>
+      </section>
+
+      <section className="variosEncabezado">
+        <div className="contenedor">
+          <div className="fuenteLogo">
+            <Link to="/">
+              <h1>Beauty Bar</h1>
+            </Link>
+          </div>
+          <form className="buscador" role="search" onSubmit={handleBuscar}>
+            <input
+              type="search"
+              placeholder="Buscar"
+              aria-label="Buscar productos"
+              maxLength={100}
+              value={busqueda}
+              onChange={(event) => setBusqueda(event.target.value)}
+            />
+            <button type="submit" aria-label="Buscar">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </form>
+          <CartWidget />
+        </div>
+      </section>
+
+      <section>
+        <nav aria-label="Navegación principal">
+          <ul>
+            <li>
+              <NavLink to="/productos">Productos</NavLink>
+            </li>
+            <li>
+              <NavLink to="/tienda">Tienda</NavLink>
+            </li>
+            <li>
+              <NavLink to="/tutoriales">Tutoriales</NavLink>
+            </li>
+            <li>
+              <NavLink to="/conoce">Conoce Beauty Bar</NavLink>
+            </li>
+          </ul>
         </nav>
-      </div>
-      <div className="header__categories">
-        <CategoryNav />
-      </div>
+      </section>
     </header>
   );
 }

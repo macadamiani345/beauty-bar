@@ -60,12 +60,12 @@ export function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
           : item,
       );
     case 'decrease':
-      // Nunca baja de 1: para sacar un producto está "remove".
-      return items.map((item) =>
-        item.id === action.id
-          ? { ...item, quantity: Math.max(1, item.quantity - 1) }
-          : item,
-      );
+      // Al bajar de 1 el producto sale del carrito.
+      return items
+        .map((item) =>
+          item.id === action.id ? { ...item, quantity: item.quantity - 1 } : item,
+        )
+        .filter((item) => item.quantity > 0);
     case 'clear':
       return [];
   }
