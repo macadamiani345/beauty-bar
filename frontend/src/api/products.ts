@@ -43,5 +43,9 @@ export function getProducts(
 }
 
 export function getProduct(id: string, signal?: AbortSignal): Promise<Product> {
-  return apiGet<Product>(`/products/${encodeURIComponent(id)}`, undefined, signal);
+  return apiGet<Product>(
+    `/products/${encodeURIComponent(id)}`,
+    undefined,
+    signal,
+  );
 }

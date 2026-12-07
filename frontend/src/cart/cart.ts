@@ -63,7 +63,9 @@ export function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
       // Al bajar de 1 el producto sale del carrito.
       return items
         .map((item) =>
-          item.id === action.id ? { ...item, quantity: item.quantity - 1 } : item,
+          item.id === action.id
+            ? { ...item, quantity: item.quantity - 1 }
+            : item,
         )
         .filter((item) => item.quantity > 0);
     case 'clear':
@@ -104,7 +106,9 @@ const STORAGE_KEY = 'beautybar:cart';
 /** Lee el carrito guardado; si está corrupto o es de otra versión, lo ignora. */
 export function loadCart(): CartItem[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+    const parsed: unknown = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) ?? '[]',
+    );
     return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
   } catch {
     return [];

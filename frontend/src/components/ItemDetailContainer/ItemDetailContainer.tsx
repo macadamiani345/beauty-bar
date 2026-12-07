@@ -5,8 +5,13 @@ import ItemDetail from '../ItemDetail/ItemDetail.tsx';
 
 function ItemDetailContainer() {
   const { itemId = '' } = useParams();
-  const { data: product, isPending, isError, error, refetch } =
-    useProduct(itemId);
+  const {
+    data: product,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useProduct(itemId);
 
   if (isPending) {
     return <p className="estado">Cargando producto...</p>;
@@ -16,7 +21,8 @@ function ItemDetailContainer() {
     // 400 (id que no es un UUID) y 404 (no existe o está inactivo) se ven
     // igual para quien compra: el producto no está.
     const noEncontrado =
-      error instanceof ApiError && (error.status === 404 || error.status === 400);
+      error instanceof ApiError &&
+      (error.status === 404 || error.status === 400);
 
     return (
       <div className="estado" role="alert">

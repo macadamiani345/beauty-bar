@@ -69,7 +69,11 @@ function Carrito() {
               ))}
             </ul>
 
-            <button type="button" onClick={vaciarCarrito} className="btn-vaciar">
+            <button
+              type="button"
+              onClick={vaciarCarrito}
+              className="btn-vaciar"
+            >
               Vaciar Carrito
             </button>
           </>
