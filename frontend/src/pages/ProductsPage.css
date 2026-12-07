@@ -1,0 +1,27 @@
+.products-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.products-page__header h1 {
+  margin: 0;
+}
+
+.products-page__status {
+  padding: 2rem 0;
+  text-align: center;
+}
+
+.products-page__count {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.products-page__results--stale {
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
