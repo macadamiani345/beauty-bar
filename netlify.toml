@@ -1,0 +1,15 @@
+# Netlify construye solo el frontend del monorepo.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# SPA: cualquier ruta que no sea un archivo la resuelve React Router, así que
+# recargar /productos o /detalle/:id no da 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
