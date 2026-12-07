@@ -1,0 +1,28 @@
+.category-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-nav__link {
+  font-size: 0.95rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.category-nav__link:hover,
+.category-nav__link.active {
+  color: var(--accent);
+}
+
+.category-nav__link.active {
+  font-weight: 600;
+}
+
+.category-nav__status {
+  margin: 0;
+  font-size: 0.875rem;
+}
