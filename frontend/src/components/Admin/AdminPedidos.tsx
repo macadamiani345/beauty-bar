@@ -12,6 +12,7 @@ import { useAdminOrders, useUpdateOrderStatus } from '../../hooks/useAdmin.ts';
 import { errorMessage } from '../../utils/errorMessage.ts';
 import { formatPrice } from '../../utils/formatPrice.ts';
 import EstadoPedido from '../EstadoPedido/EstadoPedido.tsx';
+import Cargando from '../Cargando/Cargando.tsx';
 import Pagination from '../Pagination/Pagination.tsx';
 import { parsePage, withParam } from './adminParams.ts';
 
@@ -193,7 +194,7 @@ function AdminPedidos() {
       </div>
 
       {isPending ? (
-        <p className="estado">Cargando pedidos...</p>
+        <Cargando texto="Cargando pedidos..." />
       ) : isError ? (
         <div className="estado" role="alert">
           <p>No se pudieron cargar los pedidos.</p>

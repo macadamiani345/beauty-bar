@@ -44,7 +44,11 @@ const paginas: [string, (page: Page) => Promise<void>][] = [
     async (page) => {
       await page.goto('/productos');
       await page.locator('.item .nombre a').first().click();
-      await page.getByRole('button', { name: 'Agregar al Carrito' }).waitFor();
+      // El listado sigue en pantalla mientras carga el detalle: se espera a
+      // que quede un solo botón (el del producto) y no los del listado.
+      await expect(
+        page.getByRole('button', { name: 'Agregar al Carrito' }),
+      ).toHaveCount(1);
     },
   ],
   [

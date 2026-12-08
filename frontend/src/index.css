@@ -108,6 +108,12 @@ main {
   color: var(--color-texto-general);
 }
 
+.estado-demora {
+  margin-top: var(--sp-8);
+  font-size: var(--fs-sm);
+  color: var(--color-texto-nombre);
+}
+
 .estado button {
   margin-top: var(--sp-10);
   padding: 0.6em 1.2em;

@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useCategories } from '../../hooks/useCategories.ts';
 import { useProducts } from '../../hooks/useProducts.ts';
 import ItemList from '../ItemList/ItemList.tsx';
+import Cargando from '../Cargando/Cargando.tsx';
 import Pagination from '../Pagination/Pagination.tsx';
 import './ItemListContainer.css';
 
@@ -98,7 +99,7 @@ function ItemListContainer({
       )}
 
       {isPending ? (
-        <p className="estado">Cargando productos...</p>
+        <Cargando texto="Cargando productos..." />
       ) : isError ? (
         <div className="estado" role="alert">
           <p>No se pudieron cargar los productos: {error.message}</p>

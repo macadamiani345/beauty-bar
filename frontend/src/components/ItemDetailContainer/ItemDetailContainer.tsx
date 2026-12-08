@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { ApiError } from '../../api/client.ts';
 import { useProduct } from '../../hooks/useProduct.ts';
 import ItemDetail from '../ItemDetail/ItemDetail.tsx';
+import Cargando from '../Cargando/Cargando.tsx';
 
 function ItemDetailContainer() {
   const { itemId = '' } = useParams();
@@ -14,7 +15,7 @@ function ItemDetailContainer() {
   } = useProduct(itemId);
 
   if (isPending) {
-    return <p className="estado">Cargando producto...</p>;
+    return <Cargando texto="Cargando producto..." />;
   }
 
   if (isError) {

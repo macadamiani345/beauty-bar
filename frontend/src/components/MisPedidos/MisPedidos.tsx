@@ -4,6 +4,7 @@ import { useMyOrders } from '../../hooks/useMyOrders.ts';
 import { errorMessage } from '../../utils/errorMessage.ts';
 import { formatPrice } from '../../utils/formatPrice.ts';
 import EstadoPedido from '../EstadoPedido/EstadoPedido.tsx';
+import Cargando from '../Cargando/Cargando.tsx';
 import Pagination from '../Pagination/Pagination.tsx';
 import './MisPedidos.css';
 
@@ -78,7 +79,7 @@ function MisPedidos() {
       <h2 id="titulo-pedidos">Mis pedidos</h2>
 
       {isPending ? (
-        <p className="estado">Cargando pedidos...</p>
+        <Cargando texto="Cargando pedidos..." />
       ) : isError ? (
         <div className="estado" role="alert">
           <p>No se pudieron cargar tus pedidos.</p>
