@@ -35,7 +35,7 @@
   font-size: var(--fs-sm);
 }
 
-.item h3 {
+.item .marca {
   font-size: var(--fs-md);
   font-weight: 600;
   margin: var(--sp-5) 0;

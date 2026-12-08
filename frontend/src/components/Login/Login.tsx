@@ -32,7 +32,7 @@ function Login() {
 
   return (
     <section className="cuenta-container">
-      <h2 className="tituloPagina">Iniciar sesión</h2>
+      <h1 className="tituloPagina">Iniciar sesión</h1>
 
       <form className="cuenta-form" onSubmit={(e) => void handleSubmit(e)}>
         <label>

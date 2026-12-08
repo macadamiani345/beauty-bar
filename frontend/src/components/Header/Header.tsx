@@ -50,7 +50,7 @@ function Header() {
         <div className="contenedor">
           <div className="fuenteLogo">
             <Link to="/" onClick={cerrarMenu}>
-              <h1>Beauty Bar</h1>
+              <span className="logo-texto">Beauty Bar</span>
             </Link>
           </div>
           <form className="buscador" role="search" onSubmit={handleBuscar}>

@@ -75,7 +75,7 @@ function MisPedidos() {
 
   return (
     <section className="mis-pedidos" aria-labelledby="titulo-pedidos">
-      <h3 id="titulo-pedidos">Mis pedidos</h3>
+      <h2 id="titulo-pedidos">Mis pedidos</h2>
 
       {isPending ? (
         <p className="estado">Cargando pedidos...</p>

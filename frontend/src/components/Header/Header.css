@@ -22,7 +22,8 @@ header {
       margin: 0 auto;
 
       .fuenteLogo {
-        h1 {
+        .logo-texto {
+          display: block;
           font-size: var(--fs-2xl);
           font-weight: 400;
           text-align: left;
@@ -50,8 +51,7 @@ header {
           transition: border-color 0.3s;
 
           &:focus {
-            border-color: var(--color-hover);
-            outline: none;
+            border-color: var(--color-acento);
           }
         }
 
@@ -69,9 +69,9 @@ header {
             border-color 0.3s;
 
           &:hover,
-          &:focus {
-            color: var(--color-hover);
-            border-color: var(--color-hover);
+          &:focus-visible {
+            color: var(--color-acento);
+            border-color: var(--color-acento);
           }
         }
       }
@@ -95,15 +95,20 @@ header {
       }
 
       a {
-        text-decoration: none;
+        text-decoration: underline 2px transparent;
+        text-underline-offset: 5px;
         color: var(--color-texto-negro);
         font-size: var(--fs-md);
-        transition: color 0.3s;
+        transition: text-decoration-color 0.3s;
 
         &:hover,
-        &:focus,
+        &:focus-visible,
         &.active {
-          color: var(--color-hover);
+          text-decoration-color: var(--color-acento);
+        }
+
+        &.active {
+          font-weight: 600;
         }
       }
     }
@@ -182,7 +187,7 @@ header {
       grid-template-columns: 1fr auto auto auto;
       gap: var(--sp-12);
 
-      .fuenteLogo h1 {
+      .fuenteLogo .logo-texto {
         margin-right: 0;
       }
 

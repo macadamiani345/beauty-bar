@@ -4,6 +4,11 @@
   --color-fondo-pagina: #fffdec;
   --color-fondo-seccion: #f7ced7;
   --color-hover: #ff9999;
+  /*
+   * Rosa oscuro para texto, íconos y bordes de foco sobre fondo blanco o rosa
+   * claro: #ff9999 no llega al contraste mínimo de WCAG (4,5:1 en texto).
+   */
+  --color-acento: #c2185b;
   --color-texto-precio: #222;
   --color-texto-nombre: #555;
   --color-texto-general: #333;
@@ -65,7 +70,7 @@ main {
   flex: 1;
 }
 
-.fuenteLogo h1 {
+.fuenteLogo .logo-texto {
   font-family: 'Pinyon Script', serif;
   font-style: normal;
 }
@@ -190,5 +195,50 @@ main {
     display: inline-block;
     padding-top: 9px;
     padding-bottom: 9px;
+  }
+}
+
+/* Contorno de foco visible para quien navega con el teclado. */
+:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* El contenido recibe el foco con "Saltar al contenido": sin contorno. */
+main:focus {
+  outline: none;
+}
+
+/* Oculto hasta que recibe el foco con Tab. */
+.saltar-contenido {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 0.6em 1em;
+  border-radius: 6px;
+  background: var(--color-texto-general);
+  color: #ffffff;
+  font-size: var(--fs-base);
+  transform: translateY(-150%);
+  transition: transform 0.2s;
+
+  &:focus {
+    transform: translateY(0);
+  }
+}
+
+/*
+ * Quien pidió en su sistema reducir el movimiento no ve animaciones: ni el
+ * carrusel automático ni las entradas de las secciones.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

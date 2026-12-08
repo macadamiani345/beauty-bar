@@ -10,7 +10,7 @@
 
   &:hover,
   &:focus-visible {
-    color: var(--color-hover);
+    color: var(--color-acento);
   }
 }
 

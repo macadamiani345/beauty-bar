@@ -5,7 +5,7 @@ import './Admin.css';
 function AdminLayout() {
   return (
     <section className="admin">
-      <h2 className="tituloPagina">Panel de administración</h2>
+      <h1 className="tituloPagina">Panel de administración</h1>
       <nav className="admin-tabs" aria-label="Secciones del panel">
         <NavLink to="/admin/productos">Productos</NavLink>
         <NavLink to="/admin/pedidos">Pedidos</NavLink>

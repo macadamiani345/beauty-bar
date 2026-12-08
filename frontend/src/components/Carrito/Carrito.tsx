@@ -15,6 +15,7 @@ function Carrito() {
 
   return (
     <section className="resumenCompra">
+      <h1 className="visually-hidden">Tu carrito</h1>
       <div className="listadoProductosCarrito">
         <h2>Resumen</h2>
 

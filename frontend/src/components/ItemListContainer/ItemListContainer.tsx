@@ -36,6 +36,8 @@ function ItemListContainer({
   const search = catalogo ? (searchParams.get('q') ?? '') : '';
   const page = catalogo ? parsePage(searchParams.get('page')) : 1;
 
+  // En el catálogo es el título de la página; en el inicio y el carrito, una sección.
+  const Titulo = catalogo ? 'h1' : 'h2';
   const { data: categories } = useCategories();
   const { data, isPending, isError, error, isPlaceholderData, refetch } =
     useProducts({ page, limit, category: categorySlug, search });
@@ -63,7 +65,7 @@ function ItemListContainer({
 
   return (
     <section className="alineacionProductos">
-      <h2>{getGreeting()}</h2>
+      <Titulo>{getGreeting()}</Titulo>
 
       {catalogo && (categorySlug || search) && (
         <div className="volver-container">

@@ -41,7 +41,7 @@ function Checkout() {
   if (carrito.length === 0 && !redirigiendo) {
     return (
       <section className="checkout-container">
-        <h2 className="tituloPagina">Checkout</h2>
+        <h1 className="tituloPagina">Checkout</h1>
         <div className="estado">
           <p>Tu carrito está vacío.</p>
           <Link to="/productos" className="btn-volver">
@@ -112,11 +112,11 @@ function Checkout() {
 
   return (
     <section className="checkout-container">
-      <h2 className="tituloPagina">Checkout</h2>
+      <h1 className="tituloPagina">Checkout</h1>
 
       <div className="checkout-contenido">
         <div className="checkout-resumen">
-          <h3>Resumen de compra</h3>
+          <h2>Resumen de compra</h2>
           <ul>
             {carrito.map((item) => (
               <li key={item.id}>
@@ -138,7 +138,7 @@ function Checkout() {
         </div>
 
         <form className="checkout-form" onSubmit={handleSubmit}>
-          <h3>Tus datos</h3>
+          <h2>Tus datos</h2>
 
           {!usuario && (
             <p className="checkout-invitado">

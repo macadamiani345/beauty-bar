@@ -7,7 +7,7 @@ function NoEncontrado() {
       <p className="no-encontrado__codigo" aria-hidden="true">
         404
       </p>
-      <h2>Página no encontrada</h2>
+      <h1>Página no encontrada</h1>
       <p>La página que buscás no existe o cambió de lugar.</p>
       <div className="no-encontrado__acciones">
         <Link to="/" className="btn-confirmar">

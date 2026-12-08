@@ -66,7 +66,7 @@ function Registro() {
 
   return (
     <section className="cuenta-container">
-      <h2 className="tituloPagina">Crear cuenta</h2>
+      <h1 className="tituloPagina">Crear cuenta</h1>
 
       <form className="cuenta-form" onSubmit={(e) => void handleSubmit(e)}>
         <div className="cuenta-fila">
