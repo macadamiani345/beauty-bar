@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import Header from './components/Header/Header.tsx';
 import Footer from './components/Footer/Footer.tsx';
 import Carrusel from './components/Carrusel/Carrusel.tsx';
@@ -16,6 +16,10 @@ import Login from './components/Login/Login.tsx';
 import Registro from './components/Registro/Registro.tsx';
 import Perfil from './components/Perfil/Perfil.tsx';
 import RequireAuth from './components/RequireAuth/RequireAuth.tsx';
+import RequireAdmin from './components/RequireAdmin/RequireAdmin.tsx';
+import AdminLayout from './components/Admin/AdminLayout.tsx';
+import AdminProductos from './components/Admin/AdminProductos.tsx';
+import AdminPedidos from './components/Admin/AdminPedidos.tsx';
 
 function App() {
   return (
@@ -70,6 +74,19 @@ function App() {
               </RequireAuth>
             }
           />
+
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <AdminLayout />
+              </RequireAdmin>
+            }
+          >
+            <Route index element={<Navigate to="productos" replace />} />
+            <Route path="productos" element={<AdminProductos />} />
+            <Route path="pedidos" element={<AdminPedidos />} />
+          </Route>
 
           <Route path="*" element={<NoEncontrado />} />
         </Routes>

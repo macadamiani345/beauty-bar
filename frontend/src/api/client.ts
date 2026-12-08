@@ -78,6 +78,10 @@ export async function apiRequest<T>(
   if (!response.ok) {
     throw await toApiError(response);
   }
+  // 204 No Content (por ejemplo, DELETE): no hay cuerpo que leer.
+  if (response.status === 204) {
+    return undefined as T;
+  }
   return (await response.json()) as T;
 }
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import CartWidget from '../CartWidget/CartWidget.tsx';
 import CuentaWidget from '../CuentaWidget/CuentaWidget.tsx';
+import { useAuth } from '../../auth/useAuth.ts';
 import './Header.css';
 
 const enlaces = [
@@ -16,6 +17,11 @@ function Header() {
   // En pantallas chicas el menú es desplegable; en computadora se ignora.
   const [menuAbierto, setMenuAbierto] = useState(false);
   const navigate = useNavigate();
+  const { usuario } = useAuth();
+  const enlacesVisibles =
+    usuario?.role === 'ADMIN'
+      ? [...enlaces, { to: '/admin', texto: 'Panel admin' }]
+      : enlaces;
 
   const cerrarMenu = () => setMenuAbierto(false);
 
@@ -105,7 +111,7 @@ function Header() {
           className={menuAbierto ? 'abierto' : undefined}
         >
           <ul>
-            {enlaces.map(({ to, texto }) => (
+            {enlacesVisibles.map(({ to, texto }) => (
               <li key={to}>
                 <NavLink to={to} onClick={cerrarMenu}>
                   {texto}

@@ -32,9 +32,14 @@ function AuthProvider({ children }: AuthProviderProps) {
 
   const applySession = useCallback(
     (next: Session | null) => {
-      // Los datos privados (pedidos) no pueden quedar visibles para otra cuenta.
-      if (next?.user.id !== sessionRef.current?.user.id) {
+      // Los datos privados (pedidos, panel admin) no pueden quedar visibles
+      // para otra cuenta.
+      if (
+        next?.user.id !== sessionRef.current?.user.id ||
+        next?.user.role !== sessionRef.current?.user.role
+      ) {
         queryClient.removeQueries({ queryKey: ['orders'] });
+        queryClient.removeQueries({ queryKey: ['admin'] });
       }
       sessionRef.current = next;
       setSessionState(next);
