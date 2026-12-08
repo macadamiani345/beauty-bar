@@ -1,0 +1,95 @@
+name: E2E CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E - flujo de compra (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Postgres efímero con el catálogo del seed: se crea con el job y se destruye al terminar.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: beautybar
+          POSTGRES_PASSWORD: beautybar
+          POSTGRES_DB: beautybar_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U beautybar -d beautybar_e2e"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    # Credenciales descartables, solo válidas dentro del contenedor de este job (no son secretos).
+    # Sin MP_ACCESS_TOKEN: los tests simulan Mercado Pago y nunca se crea un pago real.
+    env:
+      DATABASE_URL: postgresql://beautybar:beautybar@localhost:5432/beautybar_e2e?schema=public
+      DIRECT_URL: postgresql://beautybar:beautybar@localhost:5432/beautybar_e2e?schema=public
+      PORT: 3000
+      JWT_ACCESS_SECRET: jwt_access_secret_descartable_solo_para_e2e_01
+      JWT_REFRESH_SECRET: jwt_refresh_secret_descartable_solo_para_e2e_01
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Backend - instalar dependencias
+        working-directory: backend
+        run: npm ci
+
+      - name: Backend - base de datos (cliente, migraciones y catálogo de ejemplo)
+        working-directory: backend
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npx prisma db seed
+
+      # Playwright lo arranca con npm run start:prod (ver frontend/playwright.config.ts).
+      - name: Backend - build
+        working-directory: backend
+        run: npm run build
+
+      - name: Frontend - instalar dependencias
+        working-directory: frontend
+        run: npm ci
+
+      - name: Instalar Chromium para Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests e2e
+        working-directory: frontend
+        run: npm run test:e2e
+
+      # Reporte con capturas, video y trace de cada falla, para descargar desde la pestaña del run.
+      - name: Subir el reporte de Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7

@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = !!process.env.CI;
+// Puertos configurables para correr los e2e al lado de otro backend/frontend.
+const API_PORT = process.env.E2E_API_PORT ?? '3000';
+const WEB_PORT = process.env.E2E_WEB_PORT ?? '5173';
 
 /**
  * Tests e2e del flujo de compra contra el backend real (catálogo de la base
@@ -15,7 +18,7 @@ export default defineConfig({
     ? [['github'], ['html', { open: 'never' }]]
     : [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: `http://localhost:${WEB_PORT}`,
     // En local se usa el Chrome instalado; en CI, el Chromium de Playwright.
     channel: CI ? undefined : 'chrome',
     trace: CI ? 'on-first-retry' : 'retain-on-failure',
@@ -35,14 +38,17 @@ export default defineConfig({
       command: CI
         ? 'npm run start:prod --prefix ../backend'
         : 'npm run start:dev --prefix ../backend',
-      url: 'http://localhost:3000',
+      url: `http://localhost:${API_PORT}`,
       reuseExistingServer: !CI,
       timeout: 120_000,
+      env: { PORT: API_PORT },
     },
     {
-      command: 'npm run dev -- --port 5173 --strictPort',
-      url: 'http://localhost:5173',
+      command: `npm run dev -- --port ${WEB_PORT} --strictPort`,
+      url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: !CI,
+      // El proxy /api de Vite apunta al backend de los tests.
+      env: { API_PROXY_TARGET: `http://localhost:${API_PORT}` },
     },
   ],
 });

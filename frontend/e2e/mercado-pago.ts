@@ -3,7 +3,8 @@ import type { Page } from '@playwright/test';
 /** Página de pago simulada (en lugar de la de Mercado Pago). */
 export const URL_PAGO = 'https://www.mercadopago.test/checkout';
 
-const API = 'http://localhost:3000';
+const API = `http://localhost:${process.env.E2E_API_PORT ?? '3000'}`;
+const WEB = `http://localhost:${process.env.E2E_WEB_PORT ?? '5173'}`;
 
 interface ItemPedido {
   productId: string;
@@ -73,7 +74,7 @@ export async function simularPago(
 
   await page.route(`${URL_PAGO}**`, (route) => {
     const volver = (status: string) =>
-      `http://localhost:5173/checkout/resultado?collection_status=${status}&status=${status}&external_reference=${id}&payment_id=123456`;
+      `${WEB}/checkout/resultado?collection_status=${status}&status=${status}&external_reference=${id}&payment_id=123456`;
     return route.fulfill({
       contentType: 'text/html',
       body: `<!doctype html><html lang="es"><meta charset="utf-8"><title>Mercado Pago (simulado)</title>
