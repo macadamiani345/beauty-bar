@@ -4,7 +4,7 @@
   margin: var(--sp-20) auto;
 }
 
-.alineacionProductos h2 {
+.alineacionProductos :is(h1, h2) {
   font-size: var(--fs-xl);
   font-weight: 400;
   text-align: center;
@@ -50,7 +50,6 @@
 }
 
 .category-select:focus {
-  outline: none;
   border-color: #666;
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
 }

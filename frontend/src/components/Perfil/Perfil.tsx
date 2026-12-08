@@ -13,7 +13,7 @@ function Perfil() {
 
   return (
     <section className="perfil">
-      <h2 className="tituloPagina">Mi cuenta</h2>
+      <h1 className="tituloPagina">Mi cuenta</h1>
 
       <div className="perfil-datos">
         <div>

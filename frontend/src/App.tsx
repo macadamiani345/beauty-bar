@@ -24,14 +24,21 @@ import AdminPedidos from './components/Admin/AdminPedidos.tsx';
 function App() {
   return (
     <>
+      {/* Primer elemento al usar Tab: evita recorrer todo el header. */}
+      <a href="#contenido" className="saltar-contenido">
+        Saltar al contenido
+      </a>
       <Header />
 
-      <main>
+      <main id="contenido" tabIndex={-1}>
         <Routes>
           <Route
             path="/"
             element={
               <>
+                <h1 className="visually-hidden">
+                  Beauty Bar: tienda online de maquillaje
+                </h1>
                 <Carrusel />
                 <ItemListContainer greeting="Productos Nuevos" limit={5} />
                 <Extras />

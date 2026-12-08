@@ -24,7 +24,7 @@ function Item({ product }: ItemProps) {
         )}
       </Link>
 
-      <h3>{product.brand}</h3>
+      <p className="marca">{product.brand}</p>
       <p className="nombre">
         <Link to={`/detalle/${product.id}`}>{product.name}</Link>
       </p>

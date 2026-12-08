@@ -50,7 +50,7 @@
 }
 
 .detalle-info span {
-  color: #999;
+  color: var(--color-texto-nombre);
   font-size: var(--fs-md);
   text-transform: uppercase;
   letter-spacing: 2px;

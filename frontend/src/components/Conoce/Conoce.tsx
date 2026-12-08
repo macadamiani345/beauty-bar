@@ -5,6 +5,7 @@ import './Conoce.css';
 function Conoce() {
   return (
     <section className="aparecerAbajo">
+      <h1 className="visually-hidden">Conocé Beauty Bar</h1>
       <section className="primeraYTerceraTabla">
         <div className="fila">
           <div className="columnaTexto">

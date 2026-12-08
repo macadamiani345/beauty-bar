@@ -83,7 +83,7 @@ function PagoResultado() {
       <div
         className={`pago-resultado__caja pago-resultado__caja--${resultado}`}
       >
-        <h2>{titulo}</h2>
+        <h1>{titulo}</h1>
         <p>{detalle}</p>
 
         {pedidoId && (

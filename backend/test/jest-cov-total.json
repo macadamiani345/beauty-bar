@@ -1,0 +1,18 @@
+{
+  "rootDir": "..",
+  "roots": ["<rootDir>/src", "<rootDir>/test"],
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "testRegex": "(\\.spec|\\.e2e-spec)\\.ts$",
+  "transform": { "^.+\\.(t|j)s$": "ts-jest" },
+  "globalSetup": "<rootDir>/test/global-setup.ts",
+  "testEnvironment": "node",
+  "maxWorkers": 1,
+  "collectCoverageFrom": [
+    "src/**/*.ts",
+    "!src/main.ts",
+    "!src/**/*.module.ts",
+    "!src/**/*.dto.ts",
+    "!src/**/*.spec.ts"
+  ],
+  "coverageDirectory": "<rootDir>/coverage"
+}

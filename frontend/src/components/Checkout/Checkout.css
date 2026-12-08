@@ -22,7 +22,7 @@
   align-items: start;
   gap: var(--sp-25);
 
-  h3 {
+  h2 {
     font-size: var(--fs-lg);
     font-weight: 600;
     margin-bottom: var(--sp-10);
@@ -90,8 +90,7 @@
     transition: border-color 0.3s;
 
     &:focus {
-      border-color: var(--color-hover);
-      outline: none;
+      border-color: var(--color-acento);
     }
   }
 

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   lint-and-build:
-    name: Frontend - lint, formato y build
+    name: Frontend - lint, formato, tests y build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,6 +40,9 @@ jobs:
 
       - name: Formato
         run: npm run format:check
+
+      - name: Tests unitarios
+        run: npm test
 
       # tsc -b revisa los tipos antes de que Vite arme el bundle.
       - name: Build

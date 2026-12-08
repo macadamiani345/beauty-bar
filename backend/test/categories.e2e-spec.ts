@@ -111,6 +111,18 @@ describe('Categories (e2e)', () => {
       ]);
     });
 
+    it('responde 400 si no se puede generar un slug a partir del nombre', async () => {
+      const res = await api()
+        .post('/categories')
+        .set(bearer(adminToken))
+        .send({ name: '¡¡¡' })
+        .expect(400);
+
+      expect(error(res).message).toBe(
+        'No se pudo generar un slug a partir del nombre: enviá uno explícito',
+      );
+    });
+
     it('al cambiar el nombre conserva el slug', async () => {
       const res = await api()
         .patch(`/categories/${catalog.categories.rubores.id}`)

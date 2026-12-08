@@ -7,6 +7,7 @@ import { useCart } from '../../cart/useCart.ts';
 import { useCreateOrder } from '../../hooks/useCreateOrder.ts';
 import { errorMessage } from '../../utils/errorMessage.ts';
 import { formatPrice } from '../../utils/formatPrice.ts';
+import { redirigir } from '../../utils/redirigir.ts';
 import './Checkout.css';
 
 // Mismo formato que valida el backend (CreateOrderDto.buyerPhone).
@@ -40,7 +41,7 @@ function Checkout() {
   if (carrito.length === 0 && !redirigiendo) {
     return (
       <section className="checkout-container">
-        <h2 className="tituloPagina">Checkout</h2>
+        <h1 className="tituloPagina">Checkout</h1>
         <div className="estado">
           <p>Tu carrito está vacío.</p>
           <Link to="/productos" className="btn-volver">
@@ -96,7 +97,7 @@ function Checkout() {
           setRedirigiendo(true);
           // El carrito se vacía recién cuando vuelve con el pago hecho: si el
           // pago falla, se puede intentar de nuevo con los mismos productos.
-          window.location.assign(orden.paymentUrl);
+          redirigir(orden.paymentUrl);
         },
         onError: (err) => {
           enviandoRef.current = false;
@@ -111,11 +112,11 @@ function Checkout() {
 
   return (
     <section className="checkout-container">
-      <h2 className="tituloPagina">Checkout</h2>
+      <h1 className="tituloPagina">Checkout</h1>
 
       <div className="checkout-contenido">
         <div className="checkout-resumen">
-          <h3>Resumen de compra</h3>
+          <h2>Resumen de compra</h2>
           <ul>
             {carrito.map((item) => (
               <li key={item.id}>
@@ -137,7 +138,7 @@ function Checkout() {
         </div>
 
         <form className="checkout-form" onSubmit={handleSubmit}>
-          <h3>Tus datos</h3>
+          <h2>Tus datos</h2>
 
           {!usuario && (
             <p className="checkout-invitado">

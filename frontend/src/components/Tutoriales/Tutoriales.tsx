@@ -34,6 +34,7 @@ const tutoriales = [
 function Tutoriales() {
   return (
     <section className="contenedorTutoriales aparecerArriba">
+      <h1 className="visually-hidden">Tutoriales de maquillaje</h1>
       {tutoriales.map(({ videoId, texto }) => (
         <div key={videoId} className="grid video">
           <iframe

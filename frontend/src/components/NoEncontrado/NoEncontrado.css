@@ -7,7 +7,7 @@
   padding: 0 var(--sp-15);
   text-align: center;
 
-  h2 {
+  h1 {
     font-size: var(--fs-xl);
     font-weight: 600;
     color: var(--color-texto-general);
@@ -24,7 +24,8 @@
   font-family: 'Pinyon Script', serif;
   font-size: clamp(64px, 50px + 4vw, 110px);
   line-height: 1;
-  color: var(--color-hover);
+  /* Texto grande: alcanza con 3:1 (este rosa da 3,9:1 sobre blanco). */
+  color: #d94f72;
 }
 
 .no-encontrado__acciones {

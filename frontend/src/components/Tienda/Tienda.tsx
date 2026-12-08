@@ -4,6 +4,7 @@ import './Tienda.css';
 function Tienda() {
   return (
     <section className="ubicacion">
+      <h1 className="visually-hidden">Nuestra tienda</h1>
       <div className="contenedorTienda">
         <div className="info aparecerIzquierda">
           <p>

@@ -87,4 +87,11 @@ describe('PaymentsWebhookService', () => {
     );
     expect(orderPayments.applyPayment).not.toHaveBeenCalled();
   });
+
+  it('un error inesperado al consultar el pago no se convierte en 503', async () => {
+    gateway.getPayment.mockRejectedValue(new TypeError('bug'));
+
+    await expect(build().handle(signed('123'))).rejects.toThrow(TypeError);
+    expect(orderPayments.applyPayment).not.toHaveBeenCalled();
+  });
 });
