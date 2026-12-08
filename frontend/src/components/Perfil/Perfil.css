@@ -48,3 +48,23 @@
     color: #ffffff;
   }
 }
+
+.perfil-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-10);
+}
+
+.btn-panel-admin {
+  padding: 0.7em 1.1em;
+  border-radius: 6px;
+  background: var(--color-texto-general);
+  color: #ffffff;
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: background 0.3s;
+
+  &:hover {
+    background: var(--color-texto-negro);
+  }
+}

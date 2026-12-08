@@ -1,8 +1,9 @@
 import { Link, useSearchParams } from 'react-router';
-import { ORDER_STATUS_LABELS, type Order } from '../../api/orders.ts';
+import type { Order } from '../../api/orders.ts';
 import { useMyOrders } from '../../hooks/useMyOrders.ts';
 import { errorMessage } from '../../utils/errorMessage.ts';
 import { formatPrice } from '../../utils/formatPrice.ts';
+import EstadoPedido from '../EstadoPedido/EstadoPedido.tsx';
 import Pagination from '../Pagination/Pagination.tsx';
 import './MisPedidos.css';
 
@@ -26,11 +27,7 @@ function Pedido({ pedido }: { pedido: Order }) {
             Pedido <span title={pedido.id}>#{pedido.id.slice(0, 8)}</span>
           </p>
         </div>
-        <span
-          className={`pedido-estado pedido-estado--${pedido.status.toLowerCase()}`}
-        >
-          {ORDER_STATUS_LABELS[pedido.status]}
-        </span>
+        <EstadoPedido status={pedido.status} />
       </div>
 
       <ul className="pedido-items">

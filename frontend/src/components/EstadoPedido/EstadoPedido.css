@@ -1,0 +1,33 @@
+/* Etiqueta de estado: cada estado con su color. */
+.pedido-estado {
+  padding: 0.3em 0.8em;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pedido-estado--pending {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+.pedido-estado--paid {
+  background: #e3f4e4;
+  color: #1e6b2a;
+}
+
+.pedido-estado--shipped {
+  background: #e2eefc;
+  color: #1d4f8c;
+}
+
+.pedido-estado--delivered {
+  background: var(--color-fondo-seccion);
+  color: var(--color-texto-general);
+}
+
+.pedido-estado--cancelled {
+  background: #f1f1f1;
+  color: #6b6b6b;
+}

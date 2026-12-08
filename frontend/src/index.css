@@ -86,6 +86,23 @@ main {
   color: var(--color-texto-general);
 }
 
+/* Solo para lectores de pantalla (por ejemplo, títulos de columnas sin texto). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.estado a {
+  display: inline-block;
+  margin-top: var(--sp-10);
+  padding: 6px 0;
+  color: var(--color-texto-general);
+}
+
 .estado button {
   margin-top: var(--sp-10);
   padding: 0.6em 1.2em;

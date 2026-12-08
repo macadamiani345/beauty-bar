@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useAuth } from '../../auth/useAuth.ts';
 import MisPedidos from '../MisPedidos/MisPedidos.tsx';
 import './Perfil.css';
@@ -21,13 +22,20 @@ function Perfil() {
           </p>
           <p className="perfil-email">{usuario.email}</p>
         </div>
-        <button
-          type="button"
-          className="btn-cerrar-sesion"
-          onClick={cerrarSesion}
-        >
-          Cerrar sesión
-        </button>
+        <div className="perfil-acciones">
+          {usuario.role === 'ADMIN' && (
+            <Link to="/admin" className="btn-panel-admin">
+              Panel de administración
+            </Link>
+          )}
+          <button
+            type="button"
+            className="btn-cerrar-sesion"
+            onClick={cerrarSesion}
+          >
+            Cerrar sesión
+          </button>
+        </div>
       </div>
 
       <MisPedidos />
