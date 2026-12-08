@@ -11,7 +11,10 @@ export default defineConfig({
     seed: "ts-node prisma/seed.ts",
   },
   engine: "classic",
+  // La CLI (migraciones, seed, studio) usa la conexión directa: en Supabase,
+  // DATABASE_URL es el pooler en modo transacción, que no soporta migraciones.
+  // La app en ejecución usa DATABASE_URL, definida en schema.prisma.
   datasource: {
-    url: env("DATABASE_URL"),
+    url: env("DIRECT_URL"),
   },
 });
