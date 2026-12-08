@@ -4,6 +4,7 @@ import type { AdminProductFilters } from '../../api/admin.ts';
 import { useAdminProducts } from '../../hooks/useAdmin.ts';
 import { useCategories } from '../../hooks/useCategories.ts';
 import { errorMessage } from '../../utils/errorMessage.ts';
+import Cargando from '../Cargando/Cargando.tsx';
 import Pagination from '../Pagination/Pagination.tsx';
 import FilaProducto, { STOCK_BAJO } from './FilaProducto.tsx';
 import { parsePage, withParam } from './adminParams.ts';
@@ -97,7 +98,7 @@ function AdminProductos() {
       </div>
 
       {isPending ? (
-        <p className="estado">Cargando productos...</p>
+        <Cargando texto="Cargando productos..." />
       ) : isError ? (
         <div className="estado" role="alert">
           <p>No se pudieron cargar los productos.</p>

@@ -1,8 +1,12 @@
-# Netlify construye solo el frontend del monorepo.
+# Netlify construye solo el frontend del monorepo. VITE_API_URL (la URL del
+# backend en Render) se carga en el panel de Netlify, solo para Production.
+# Guía completa: docs/deploy.md
 [build]
   base = "frontend"
   command = "npm run build"
   publish = "dist"
+  # Corre dentro de base: no vuelve a desplegar si el commit no tocó frontend/.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
 [build.environment]
   NODE_VERSION = "24"
@@ -13,3 +17,17 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Los archivos de /assets llevan un hash en el nombre: se pueden cachear para siempre.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
