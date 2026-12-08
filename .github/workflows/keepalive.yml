@@ -1,0 +1,23 @@
+name: Keepalive
+
+# Supabase (plan gratis) pausa el proyecto después de una semana sin
+# actividad. Una consulta por día a /health despierta el backend de Render y
+# hace una consulta real a la base, así el proyecto no se pausa.
+on:
+  schedule:
+    - cron: '0 12 * * *' # todos los días a las 9:00 de Argentina
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping a /health
+    runs-on: ubuntu-latest
+    # API_URL es una variable del repo (Settings → Secrets and variables →
+    # Actions → Variables), por ejemplo https://beautybar-api.onrender.com
+    if: ${{ vars.API_URL != '' }}
+    steps:
+      # Hasta ~2 minutos de reintentos: Render puede tardar en despertar.
+      - name: Despertar la API y consultar la base
+        run: curl --fail --silent --show-error --retry 8 --retry-delay 15 --retry-all-errors --max-time 90 "${{ vars.API_URL }}/health"

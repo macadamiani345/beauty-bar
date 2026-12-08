@@ -1,0 +1,48 @@
+# Blueprint de Render: el backend como código. Render lo lee al crear el
+# servicio (New → Blueprint) y lo vuelve a aplicar en cada push a main.
+# Los secretos NO van acá: los que tienen `sync: false` se cargan en el panel.
+# Guía completa: docs/deploy.md
+services:
+  - type: web
+    name: beautybar-api
+    runtime: node
+    # Gratis: se duerme a los 15 min sin tráfico y tarda ~1 min en despertar.
+    plan: free
+    # La más cercana a Sudamérica. Supabase tiene que estar en la misma zona
+    # (East US / North Virginia) para que cada consulta no cruce el continente.
+    region: virginia
+    rootDir: backend
+    # --include=dev: con NODE_ENV=production npm no instala las devDependencies,
+    # y el build las necesita (Nest CLI, Prisma CLI, TypeScript).
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    # El plan gratis no tiene pre-deploy: las migraciones pendientes se aplican
+    # al arrancar (si no hay ninguna, no hace nada).
+    startCommand: npx prisma migrate deploy && npm run start:prod
+    healthCheckPath: /health
+    # Despliega solo los commits de main que pasaron los checks de CI.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Supabase: pooler en modo transacción (puerto 6543) con ?pgbouncer=true&connection_limit=1
+      - key: DATABASE_URL
+        sync: false
+      # Supabase: pooler en modo sesión (puerto 5432), para las migraciones
+      - key: DIRECT_URL
+        sync: false
+      # 256 bits aleatorios en base64, distintos entre sí: Render los genera.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      # Credenciales DE PRUEBA de Mercado Pago (cuenta de usuario de prueba)
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      # https://<tu-sitio>.netlify.app (CORS y vuelta desde Mercado Pago)
+      - key: FRONTEND_URL
+        sync: false
+      # https://beautybar-api.onrender.com (o la URL que asigne Render)
+      - key: API_PUBLIC_URL
+        sync: false
